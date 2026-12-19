@@ -7,9 +7,9 @@ spring:
       strict: false
       datasource:
         master:
-          url: jdbc:mysql://192.168.1.208:3306/blog
-          username: root
-          password: 897965465
+          url: ${DB_URL:jdbc:mysql://192.168.1.208:3306/blog}
+          username: ${DB_USERNAME:root}
+          password: ${DB_PASSWORD:897965465}
         # salve:
         #   url: jdbc:mysql://146.56.206.160:3306/data
         #   username: ENC(8jmBIVHB3NOR2s+Th6SSGQ==)
@@ -21,10 +21,10 @@ spring:
     timeout: 60s
     lettuce:
       pool:
-        max-active: 8
+        max-active: 32
         max-wait: 1000
-        max-idle: 30
-        min-idle: 10
+        max-idle: 16
+        min-idle: 4
   cache:
     type: redis
     redis:
@@ -48,7 +48,7 @@ spring:
     show-sql: true
 
 jwt:
-  secret: 897965465
+  secret: ${JWT_SECRET:897965465}
   expiration: 86400
 
 file:
@@ -61,8 +61,8 @@ mybatis-plus:
     - classpath*:mappers/ExtendMapper/*.xml
 
 minio:
-  endpoint: http://192.168.1.208:9000
-  accessKey: 897965465ok
-  secretKey: 897965465ok
-  bucket: blog
+  endpoint: ${MINIO_ENDPOINT:http://192.168.1.208:9000}
+  accessKey: ${MINIO_ACCESS_KEY:897965465ok}
+  secretKey: ${MINIO_SECRET_KEY:897965465ok}
+  bucket: ${MINIO_BUCKET:blog}
   host: 9000

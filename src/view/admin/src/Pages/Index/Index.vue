@@ -4,60 +4,95 @@ import {storeToRefs} from 'pinia';
 import HeaderVue from './component/Header.vue';
 import MainVue from './component/Main.vue';
 import SideVue from './component/Side.vue';
+
 const indexStore = useStore()
 const {sideSwitch} = storeToRefs(indexStore);
-
 </script>
+
 <template>
-  <el-container :class="[sideSwitch ? 'switch-side' : '', 'app-wrapper']">
-    <el-aside :class="['sidebar-container', 'mini-side']">
-      <SideVue></SideVue>
+  <el-container :class="[sideSwitch ? 'is-collapsed' : '', 'app-wrapper']">
+    <el-aside class="sidebar-container">
+      <SideVue />
     </el-aside>
-    <el-container class="right-container mini-container">
-      <el-header>
-        <HeaderVue></HeaderVue>
+    <el-container class="right-container">
+      <el-header class="app-header">
+        <HeaderVue />
       </el-header>
-      <el-main>
-        <MainVue></MainVue>
+      <el-main class="app-main">
+        <MainVue />
       </el-main>
     </el-container>
   </el-container>
 </template>
+
 <style lang="scss" scoped>
 .app-wrapper {
   position: relative;
-  height: 100%;
+  min-height: 100vh;
+  background-color: #f4f6fb;
 }
 
 .sidebar-container {
-  width: 210px;
-  height: 100%;
-  transition: width 1s;
+  width: 232px !important;
+  height: 100vh;
   position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
   z-index: 1001;
   overflow: hidden;
-  background-color: #304156;
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .right-container {
   position: relative;
-  height: 100%;
-  margin-left: 210px;
-  transition: margin 1s;
+  min-height: 100vh;
+  margin-left: 232px;
+  display: flex;
+  flex-direction: column;
+  background-color: #f4f6fb;
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  height: 64px !important;
+  padding: 0 24px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
 
-.switch-side {
-  .mini-side {
-    width: 54px;
+.app-main {
+  flex: 1;
+  padding: 20px 24px 28px;
+  overflow-x: hidden;
+}
+
+.is-collapsed {
+  .sidebar-container {
+    width: 64px !important;
   }
 
-  .mini-container {
-    transition: margin 1s;
-    margin-left: 54px;
+  .right-container {
+    margin-left: 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 0 14px;
+  }
+
+  .app-main {
+    padding: 14px 12px 24px;
   }
 }
 </style>

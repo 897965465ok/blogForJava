@@ -80,11 +80,13 @@ public class SaTokenJWt implements StpInterface {
                 // 前置函数：在每次认证函数之前执行
                 .setBeforeAuth(obj -> {
                     // ---------- 设置跨域响应头 ----------
+                    String origin = SaHolder.getRequest().getHeader("Origin");
                     SaHolder.getResponse()
-                            // 允许指定域访问跨域资源
-                            .setHeader("Access-Control-Allow-Origin", "*")
+                            // 回显请求 Origin 以兼容 allowCredentials(true)
+                            .setHeader("Access-Control-Allow-Origin", origin != null ? origin : "*")
+                            .setHeader("Access-Control-Allow-Credentials", "true")
                             // 允许所有请求方式
-                            .setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE")
+                            .setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, OPTIONS, DELETE")
                             // 有效时间
                             .setHeader("Access-Control-Max-Age", "3600")
                             // 允许的header参数
@@ -92,7 +94,6 @@ public class SaTokenJWt implements StpInterface {
 
                     // 如果是预检请求，则立即返回到前端
                     SaRouter.match(SaHttpMethod.OPTIONS)
-                            // .free(r -> System.out.println("--------OPTIONS预检请求，不做处理"))
                             .back();
                 });
     }
@@ -109,8 +110,12 @@ public class SaTokenJWt implements StpInterface {
             permissionList.add("*");
         } else {
             // 如果不是管理员
-            List<String> Permission = menuMapper.selectPermsByUserId(Long.parseLong(id));
-            permissionList.addAll(Permission);
+            List<String> permission = menuMapper.selectPermsByUserId(Long.parseLong(id));
+            if (permission != null) {
+                permission.stream()
+                        .filter(p -> p != null && !p.trim().isEmpty())
+                        .forEach(permissionList::add);
+            }
         }
         return permissionList;
     }

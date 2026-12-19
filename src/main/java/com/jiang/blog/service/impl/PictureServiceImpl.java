@@ -19,7 +19,7 @@ public class PictureServiceImpl  extends ServiceImpl<PictureUrlMapper,PictureUrl
     @Override
     public PageInfo queryManyPicture(Integer offset, Integer limit) {
         // DESC表示降序
-        PageHelper.startPage(offset, limit, "id");
+        PageHelper.startPage(offset, limit, "id DESC");
         List<PictureUrl> pictureUrlList = pictureUrlMapper.queryManyPicture(offset, limit);
         PageInfo pageinfo = new PageInfo<>(pictureUrlList);
 

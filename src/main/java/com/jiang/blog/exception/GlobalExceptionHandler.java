@@ -39,31 +39,24 @@ public class GlobalExceptionHandler {
         return ApiRestResponse.error(e.getCode(), e.getMessage());
     }
 
- /*   @ExceptionHandler(NotPermissionException.class)
+    @ExceptionHandler(NotPermissionException.class)
     public Object handleNotPermissionException(NotPermissionException e) {
-        log.warn(e.getMessage());
-        // 不需要处理 直接返回
-        // log.warn("NotPermissionException: ", e);
+        log.warn("NotPermissionException: {}", e.getMessage());
         return ApiRestResponse.error(e.getCode(), e.getMessage());
-    }*/
-
+    }
 
     // MethodArgumentNotValidException处理Controller抛出的校验异常
-    /*    @ExceptionHandler(MethodArgumentNotValidException.class)
-        @ResponseBody
-        public ApiRestResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-            log.error("MethodArgumentNotValidException: ", e);
-            return handleBindingResult(e.getBindingResult());
-        }*/
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ApiRestResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
+        log.warn("MethodArgumentNotValidException: {}", e.getMessage());
+        return handleBindingResult(e.getBindingResult());
+    }
 
-    /*
-        @ExceptionHandler(ConstraintViolationException.class)
-        @ResponseBody
-        public ApiRestResponse handleConstraintViolationException(ConstraintViolationException e) {
-            log.error("ConstraintViolationException: ", e);
-            return ApiRestResponse.error(400, e.getMessage());
-        }
-    */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ApiRestResponse handleConstraintViolationException(ConstraintViolationException e) {
+        log.warn("ConstraintViolationException: {}", e.getMessage());
+        return ApiRestResponse.error(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), e.getMessage());
+    }
 
     // 全局异常拦截（拦截项目中的NotLoginException异常）
     @ExceptionHandler(NotLoginException.class)

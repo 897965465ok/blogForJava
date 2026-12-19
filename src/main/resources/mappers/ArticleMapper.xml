@@ -38,4 +38,16 @@
     <include refid="com.jiang.blog.model.dao.ArticleMapper.Base_Column_List" />
     from article
   </select>
+
+  <update id="incrementLike" parameterType="java.lang.Long">
+    update article
+    set `like` = coalesce(`like`, 0) + 1
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <update id="incrementWatchNumber" parameterType="java.lang.Long">
+    update article
+    set whatch_number = coalesce(whatch_number, 0) + 1
+    where id = #{id,jdbcType=BIGINT}
+  </update>
 </mapper>

@@ -1,20 +1,21 @@
-// index.js
 import {createI18n} from 'vue-i18n'
-import en from './English.js'
-import zh from './Chinese.js'
+import en from './English'
+import zh from './Chinese'
 
 const messages = {
     en,
     zh,
 }
-const language = (navigator.language || 'en').toLocaleLowerCase() // 这是获取浏览器的语言
+
+const savedLocale = localStorage.getItem('lang')
+const browserLocale = (navigator.language || 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh'
 
 const i18n = createI18n({
-    locale: 'zh', // 语言
-    fallbackLocale: 'en', //备用语言
+    locale: savedLocale || browserLocale,
+    fallbackLocale: 'zh',
     messages,
-    legacy: false, // 如果要支持compositionAPI，此项必须设置为false;
-    globalInjection: true, // 全局注册$t方法
+    legacy: false,
+    globalInjection: true,
 })
 
 export default i18n

@@ -14,12 +14,12 @@ app.use(createPinia().use(piniaPluginPersistedstate))
 app.use(router)
 app.use(i18n)
 app.use(ElPagination)
-app.mount('#app')
-
 // @ts-ignore
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
     app.component(key, component)
 }
+
+app.mount('#app')
 
 app.provide("global", {
     title: "标题",

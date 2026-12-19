@@ -11,5 +11,8 @@ public interface ArticleMapper extends BaseMapper<Article> {
 
     List<Article> queryArticles(@Param("offset") Integer offset, @Param("limit") Integer limit);
 
-   
+    int incrementLike(@Param("id") Long id);
+
+    int incrementWatchNumber(@Param("id") Long id);
+
 }

@@ -49,6 +49,7 @@ async function sureDeleteUserList() {
       message: `删除成功，删除${result}条记录`,
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('user-refresh'));
   } else {
     ElMessage.error({
       message: "删除失败",
@@ -66,6 +67,7 @@ async function createUser() {
       message: "创建用户成功",
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('user-refresh'));
   } else {
     ElMessage.error({
       message: "创建用户失败",
@@ -82,6 +84,7 @@ async function changeUser() {
       message: "修改用户成功",
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('user-refresh'));
   } else {
     ElMessage.error({
       message: "修改用户失败",

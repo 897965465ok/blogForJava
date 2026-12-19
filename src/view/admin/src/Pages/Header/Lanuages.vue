@@ -40,31 +40,43 @@ defineExpose({
 function changeLanuage(lang: string) {
   let lanuages = lang as any
   locale.value = lanuages;
+  localStorage.setItem('lang', lang);
 }
 </script>
 
 <template>
-  <el-row class="lanuages">
-    <el-dropdown>
-      <el-icon>
-        <SetUp/>
+  <el-dropdown trigger="click">
+    <button class="tool-btn" type="button" title="切换语言">
+      <el-icon :size="18">
+        <SetUp />
       </el-icon>
-      <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item @click="changeLanuage('zh')"> 中文</el-dropdown-item>
-          <el-dropdown-item @click="changeLanuage('en')"> English</el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
-  </el-row>
+    </button>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item @click="changeLanuage('zh')">中文</el-dropdown-item>
+        <el-dropdown-item @click="changeLanuage('en')">English</el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
 </template>
 
 <style lang='scss' scoped>
-.lanuages {
-  margin: 0 12px;
+.tool-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  .el-icon {
-    font-size: 25px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background-color: #f1f5f9;
+    color: #4f46e5;
   }
 }
 </style>

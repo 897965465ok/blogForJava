@@ -57,7 +57,7 @@ function checkButton(selectorList: any) {
 
 const form: any = reactive({
   createBy: "",
-  de1Flag: "O",
+  delFlag: "0",
   deptCheckStrictly: "1",
   menuCheckStrictly: "1",
   remark: "",
@@ -141,11 +141,12 @@ async function deleteRole() {
   let {code, message} = await BlogApi.deleteManyRole(RoleList.value);
   if (code == 200 && message == "SUCCESS") {
     ElMessage.success("删除角色成功");
+    window.dispatchEvent(new CustomEvent('role-refresh'));
   } else {
     ElMessage.error("删除角色失败,系统错误");
   }
-  isLoading.value = !isLoading.value;
-  isDelete.value = !isDelete.value;
+  isLoading.value = false;
+  isDelete.value = false;
 }
 
 async function changeRole() {
@@ -153,17 +154,15 @@ async function changeRole() {
     role: form,
     resource: treeTwo.value.getCheckedNodes(),
   };
-  // 修改选中的文章
   let {code, message} = await BlogApi.changeRole(roleAndResource);
   if (code == 200 && message == "SUCCESS") {
     ElMessage.success("修改角色成功");
+    window.dispatchEvent(new CustomEvent('role-refresh'));
+    dialogTableVisible.value = false;
   } else {
     ElMessage.error("修改角色失败,系统错误");
   }
-  dialogTableVisible.value = !dialogTableVisible.value;
-  isLoading.value = !isLoading.value;
-  dialogTableVisible.value = true;
-
+  isLoading.value = false;
 }
 
 async function creatRole() {
@@ -174,28 +173,29 @@ async function creatRole() {
   let {code, message} = await BlogApi.createRole(roleAndResource);
   if (code == 200 && message == "SUCCESS") {
     ElMessage.success("创建角色成功");
+    window.dispatchEvent(new CustomEvent('role-refresh'));
+    dialogTableVisible.value = false;
   } else {
     ElMessage.error("创建角色失败,系统错误");
   }
-  dialogTableVisible.value = !dialogTableVisible.value;
-  isLoading.value = !isLoading.value;
+  isLoading.value = false;
 }
 
 const isDelete: Ref<boolean> = ref(false);
 
 async function dispatchFunction() {
-  isLoading.value = !isLoading.value;
+  isLoading.value = true;
   switch (funcType.value) {
     case 0: {
       await creatRole();
       break;
     }
     case 1: {
-      changeRole()
+      await changeRole();
       break;
     }
     default: {
-      console.log("删除消息");
+      isLoading.value = false;
       return;
     }
   }
@@ -204,9 +204,9 @@ async function dispatchFunction() {
 <template>
   <div class="button-wrapper after:h-1">
 
-    <el-button v-if='useAuth("menu:plus")'  @click="openBox(0)">新增</el-button>
-    <el-button v-if='useAuth("menu:edit")'  :disabled="RoleList.length != 1" @click="openBox(1)">修改</el-button>
-    <el-button v-if='useAuth("menu:delete")' :disabled="RoleList.length < 1" @click="isDelete = true">删除</el-button>
+    <el-button v-if='useAuth("role:plus")'  @click="openBox(0)">新增</el-button>
+    <el-button v-if='useAuth("role:edit")'  :disabled="RoleList.length != 1" @click="openBox(1)">修改</el-button>
+    <el-button v-if='useAuth("role:delete")' :disabled="RoleList.length < 1" @click="isDelete = true">删除</el-button>
   </div>
   <TableVue @check="checkButton"></TableVue>
   <el-dialog v-model="isDelete" title="删除角色" width="30%" align-center>

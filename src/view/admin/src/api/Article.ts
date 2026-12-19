@@ -33,6 +33,7 @@ export const queryArticleTableHeader = async () => {
   }));
 };
 
+// 注意：后端当前未实现 v1/comment 接口，调用前需在后端补齐对应 Controller/Service
 export const comment = async (
   articleId: any,
   content: any,
@@ -51,6 +52,7 @@ export const comment = async (
   );
 };
 
+// 注意：后端当前未实现 v1/comment 接口，调用前需在后端补齐对应 Controller/Service
 export const getComments = async (articleId: any) => {
   let { data: comment } = await api.get("v1/comment", {
     params: { articleId },
@@ -70,10 +72,10 @@ export const getComments = async (articleId: any) => {
     return [];
   }
 };
-export const like = async (uuid: any) => {
-  return await api.get("/v1/like", {
+export const like = async (articleId: any) => {
+  return await api.get("/v1/favor", {
     params: {
-      uuid,
+      articleId,
     },
   });
 };

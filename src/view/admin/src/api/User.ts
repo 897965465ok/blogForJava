@@ -43,10 +43,11 @@ export const userLogin = async (account: string, password: string, email: string
 };
 
 export const userLogout = async () => {
-     let tokenInfo =   await api.post(
+    let tokenInfo = await api.post(
         '/v1/logout',
+        null,
         {headers: {'Content-Type': 'application/x-www-form-urlencoded'}}
     );
 
-     return tokenInfo.data
+    return tokenInfo.data;
 };

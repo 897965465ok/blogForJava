@@ -27,8 +27,6 @@ public class UserTableHeader implements Serializable {
     private String sex = "性别";
     // 头像
     private String avatar = "头像";
-    // 密码
-    private String password = "密码";
     // 状态
     private String status = "状态";
     // 创建世间

@@ -9,11 +9,14 @@ import com.jiang.blog.model.VO.RoleTableHeader;
 import com.jiang.blog.model.dao.MenuMapper;
 import com.jiang.blog.model.dao.RoleMapper;
 import com.jiang.blog.model.dao.RoleMenuMapper;
+import com.jiang.blog.model.dao.UserRoleMapper;
 import com.jiang.blog.model.pojo.Menu;
 import com.jiang.blog.model.pojo.Role;
 import com.jiang.blog.model.pojo.RoleMenu;
+import com.jiang.blog.model.pojo.UserRole;
 import com.jiang.blog.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,8 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     RoleMenuMapper roleMenuMapper;
     @Autowired
     MenuMapper menuMapper;
+    @Autowired
+    UserRoleMapper userRoleMapper;
 
     @Override
     @Cacheable(value = "getPermsByRoleId") // 修改时用这个
@@ -75,15 +80,19 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
     @Override
+    @Transactional
+    @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)
     public int createRole(Role role, Menu[] menus) {
         int result = roleMapper.insert(role);
         if (result == 1) {
-            Arrays.stream(menus).forEach((menu -> {
-                RoleMenu roleMenu = new RoleMenu();
-                roleMenu.setMenuId(menu.getMenuId());
-                roleMenu.setRoleId(role.getRoleId());
-                roleMenuMapper.insert(roleMenu);
-            }));
+            if (menus != null) {
+                Arrays.stream(menus).forEach((menu -> {
+                    RoleMenu roleMenu = new RoleMenu();
+                    roleMenu.setMenuId(menu.getMenuId());
+                    roleMenu.setRoleId(role.getRoleId());
+                    roleMenuMapper.insert(roleMenu);
+                }));
+            }
             return 1;
         } else {
             return 0;
@@ -92,18 +101,21 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     @Transactional
+    @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)
     public int changeRole(Role role, Menu[] menus) {
-        LambdaQueryWrapper<RoleMenu> query = new LambdaQueryWrapper();
         boolean result = this.saveOrUpdate(role);
-        query.eq(RoleMenu::getRoleId, role.getRoleId());
-        int count = roleMenuMapper.delete(query);
-        if (result) {
-            Arrays.stream(menus).forEach((menu -> {
-                RoleMenu roleMenu = new RoleMenu();
-                roleMenu.setMenuId(menu.getMenuId());
-                roleMenu.setRoleId(role.getRoleId());
-                roleMenuMapper.insert(roleMenu);
-            }));
+        if (result && role.getRoleId() != null) {
+            LambdaQueryWrapper<RoleMenu> query = new LambdaQueryWrapper<>();
+            query.eq(RoleMenu::getRoleId, role.getRoleId());
+            roleMenuMapper.delete(query);
+            if (menus != null) {
+                Arrays.stream(menus).forEach((menu -> {
+                    RoleMenu roleMenu = new RoleMenu();
+                    roleMenu.setMenuId(menu.getMenuId());
+                    roleMenu.setRoleId(role.getRoleId());
+                    roleMenuMapper.insert(roleMenu);
+                }));
+            }
             return 1;
         } else {
             return 0;
@@ -113,21 +125,26 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     @Transactional
+    @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)
     public Long deleteManyRole(ArrayList<Role> roles) {
-        List<Long> ids = roles.
-                stream().
-                map(role -> role.getRoleId()).
-                collect(Collectors.toList());
-        long count = ids.stream().
-                mapToLong((Long id) -> {
-                    LambdaQueryWrapper<RoleMenu> query = new LambdaQueryWrapper();
-                    query.eq(RoleMenu::getRoleId, id);
-                    long length = roleMenuMapper.delete(query);
-                    return length;
+        if (roles == null || roles.isEmpty()) {
+            return 0L;
+        }
+        List<Long> ids = roles.stream()
+                .map(Role::getRoleId)
+                .collect(Collectors.toList());
+        long count = ids.stream()
+                .mapToLong((Long id) -> {
+                    LambdaQueryWrapper<RoleMenu> rmQuery = new LambdaQueryWrapper<>();
+                    rmQuery.eq(RoleMenu::getRoleId, id);
+                    long rmDeleted = roleMenuMapper.delete(rmQuery);
+                    LambdaQueryWrapper<UserRole> urQuery = new LambdaQueryWrapper<>();
+                    urQuery.eq(UserRole::getRoleId, id);
+                    long urDeleted = userRoleMapper.delete(urQuery);
+                    return rmDeleted + urDeleted;
                 }).sum();
         long result = roleMapper.deleteBatchIds(ids);
         return count + result;
-
     }
 
 }

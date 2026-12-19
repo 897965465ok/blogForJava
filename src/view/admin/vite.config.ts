@@ -21,16 +21,24 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./src', import.meta.url))
         }
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'element-plus': ['element-plus'],
+                    'toast-ui': ['@toast-ui/editor', '@toast-ui/editor-plugin-code-syntax-highlight', 'prismjs'],
+                    'vue-vendor': ['vue', 'vue-router', 'pinia', 'vue-i18n'],
+                },
+            },
+        },
+    },
     server: {
         port: 3000,
-        open: false, //自动打开浏览器
-        base: "./ ", //生产环境路径
-        proxy: { // 本地开发环境通过代理实现跨域，生产环境使用 nginx 转发
-            // 正则表达式写法
+        open: false,
+        proxy: {
             '^/v1': {
-                target: 'http://localhost:8888', // 后端服务实际地址
-                changeOrigin: true, //开启代理
-                rewrite: (path) => path.replace(/ ^\/v1 /, '')
+                target: 'http://localhost:8888',
+                changeOrigin: true,
             }
         }
     }

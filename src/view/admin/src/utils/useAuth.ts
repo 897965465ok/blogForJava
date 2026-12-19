@@ -29,13 +29,20 @@
 
 
 export function useAuth(perms: string): boolean {
-    const { userInfo } = JSON.parse(localStorage.getItem("index") || "{}")
-    const permissions: string[] = userInfo.permissions;
-    const roles: string[] = userInfo.roles;
-    if (roles.includes("admin")) {
-        return true
-    } else {
+    try {
+        const raw = localStorage.getItem("index");
+        if (!raw) {
+            return false;
+        }
+        const parsed = JSON.parse(raw);
+        const userInfo = parsed?.userInfo;
+        const permissions: string[] = Array.isArray(userInfo?.permissions) ? userInfo.permissions : [];
+        const roles: string[] = Array.isArray(userInfo?.roles) ? userInfo.roles : [];
+        if (roles.includes("admin")) {
+            return true;
+        }
         return permissions.includes(perms);
+    } catch {
+        return false;
     }
-
 }

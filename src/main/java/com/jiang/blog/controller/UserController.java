@@ -61,12 +61,7 @@ public class UserController {
     @ApiOperation("用户登出")
     public ApiRestResponse userLogout() {
         SaTokenInfo userinfo = userService.userLogout();
-        if (Objects.isNull(userinfo.loginId)) {
-            return ApiRestResponse.success(userinfo);
-        } else {
-            return ApiRestResponse.error(400, "注销失败");
-        }
-
+        return ApiRestResponse.success(userinfo);
     }
 
 
@@ -96,14 +91,14 @@ public class UserController {
 
     @GetMapping("/favor")
     @ApiOperation("文章点赞")
-    public ApiRestResponse favor(@RequestParam(name = "articleId") Integer id) {
+    public ApiRestResponse favor(@RequestParam(name = "articleId") Long id) {
         articleService.favor(id);
         return ApiRestResponse.success();
     }
 
     @GetMapping("/watchnumber")
     @ApiOperation("文章观看次数")
-    public ApiRestResponse visited(@RequestParam(name = "uuid") Integer id) {
+    public ApiRestResponse visited(@RequestParam(name = "uuid") Long id) {
         articleService.visit(id);
         return ApiRestResponse.success();
     }

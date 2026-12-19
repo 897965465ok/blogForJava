@@ -1,71 +1,62 @@
 <script lang='ts' setup>
-import {onBeforeMount, onMounted, reactive, toRefs, watchEffect} from 'vue';
-import {mapActions} from 'pinia';
+import {computed} from 'vue';
+import {storeToRefs} from 'pinia';
+import {useI18n} from 'vue-i18n';
 import {useStore} from '@/stores'
-import {useRoute, useRouter} from 'vue-router';
+import {useRoute} from 'vue-router';
 import ScreenFull from "@/Pages/Header/ScreenFull.vue";
 import Lanuages from "@/Pages/Header/Lanuages.vue";
 import Avatar from "@/Pages/Header/Avatar.vue";
 
-
-/**
- * 仓库
- */
+const {t, te} = useI18n();
 const store = useStore();
-
-const {setSideSwitch} = mapActions(useStore, ['setSideSwitch'])
-
-/**
- * 路由对象
- */
+const {sideSwitch} = storeToRefs(store);
 const route = useRoute();
-/**
- * 路由实例
- */
-const router = useRouter();
 
-//console.log('1-开始创建组件-setup')
-/**
- * 数据部分
- */
-const user = reactive({})
-onBeforeMount(() => {
-  //console.log('2.组件挂载页面之前执行----onBeforeMount')
-})
-onMounted(() => {
-  //console.log('3.-组件挂载到页面之后执行-------onMounted')
+const breadcrumbs = computed(() =>
+  route.matched
+    .filter((item) => item.name)
+    .map((item) => {
+      const name = String(item.name);
+      const key = `nav.${name}`;
+      return {
+        path: item.path || '/home',
+        label: te(key) ? t(key) : name,
+      };
+    })
+);
 
-})
-watchEffect(() => {
-})
-// 使用toRefs解构
-// let { } = { ...toRefs(data) } 
-defineExpose({
-  ...toRefs(user)
-})
-
+const toggleSide = () => {
+  store.setSideSwitch();
+};
 </script>
 
 <template>
   <header class="header">
     <div class="header-left">
-      <div class="switch" @click="setSideSwitch">
-        <el-icon>
-          <Fold/>
+      <button class="collapse-btn" type="button" :title="sideSwitch ? t('header.expand') : t('header.collapse')" @click="toggleSide">
+        <el-icon :size="18">
+          <Expand v-if="sideSwitch" />
+          <Fold v-else />
         </el-icon>
-      </div>
-      <el-breadcrumb separator="/">
-        <el-breadcrumb-item v-for=" (item, index) in  route.matched" :key="index" :to="{ path: item.path }">{{
-            item.name
-          }}
+      </button>
+      <div class="divider" />
+      <el-breadcrumb separator="/" class="breadcrumb">
+        <el-breadcrumb-item
+          v-for="(item, index) in breadcrumbs"
+          :key="item.path + index"
+          :to="index < breadcrumbs.length - 1 ? { path: item.path } : undefined"
+        >
+          {{ item.label }}
         </el-breadcrumb-item>
       </el-breadcrumb>
     </div>
 
     <div class="header-right">
-      <ScreenFull/>
-      <Lanuages/>
-      <Avatar/>
+      <ScreenFull />
+      <Lanuages />
+      <div class="divider" />
+      <Avatar />
     </div>
   </header>
 </template>
@@ -73,28 +64,55 @@ defineExpose({
 <style lang='scss' scoped>
 .header {
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: center;
   height: 100%;
-  box-shadow: 5px 5px gray 5px;
+}
 
-  .header-left {
-    display: flex;
-    align-items: center;
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-    .switch {
-      margin-right: 12px;
-      cursor: pointer;
-      width: 25px;
-      height: 25px;
-      font-size: 25px;
-    }
+.collapse-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background-color: #f1f5f9;
+    color: #4f46e5;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  background-color: #e2e8f0;
+  margin: 0 2px;
+}
+
+.breadcrumb {
+  font-size: 14px;
+
+  :deep(.el-breadcrumb__inner) {
+    color: #64748b;
+    font-weight: 500;
   }
 
-  .header-right {
-    display: flex;
-    align-items: center;
+  :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+    color: #0f172a;
+    font-weight: 600;
   }
 }
 </style>

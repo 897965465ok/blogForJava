@@ -33,7 +33,7 @@ public class ArticleController {
 
     @ApiOperation("删除文章")
     @DeleteMapping("/deleteArticle")
-    public ApiRestResponse deleteArticle(@RequestParam(name = "id") Integer id) {
+    public ApiRestResponse deleteArticle(@RequestParam(name = "id") Long id) {
         Integer result = articleService.deleteOneArticle(id);
         if (result == 0) {
             return ApiRestResponse.error(BlogExceptionEnum.DELETE_Article_FALL);
@@ -85,10 +85,12 @@ public class ArticleController {
 
     @ApiOperation("修改文章")
     @PostMapping("/updateOneArticle")
-    public ApiRestResponse updateOneArticle(@RequestParam("article") String articleJson, @RequestPart("file") MultipartFile file) throws IOException {
+    public ApiRestResponse updateOneArticle(
+            @RequestParam("article") String articleJson,
+            @RequestPart(value = "file", required = false) MultipartFile file) throws IOException {
         Article article = JSONUtil.toBean(articleJson, Article.class);
         String result = articleService.updateOneArticle(article, file);
-        return ApiRestResponse.success();
+        return ApiRestResponse.success(result);
     }
 
     @ApiOperation("批量导入文章")

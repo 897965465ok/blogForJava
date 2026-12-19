@@ -95,30 +95,38 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public int userUpdate(User user) {
-        user.setPassword(Crypt.encrypt(user.getPassword()));
-        int result = userMapper.updateById(user);
-        return result;
+        if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            user.setPassword(Crypt.encrypt(user.getPassword()));
+        } else {
+            user.setPassword(null);
+        }
+        return userMapper.updateById(user);
     }
 
     @Override
+    @Transactional
     public Long register(UserAndRolesIdVO userAndRolesIdVO) {
         User user = userAndRolesIdVO.getUser();
         List<String> roleId = userAndRolesIdVO.getRolesId();
         Integer exists = userMapper.userExists(user.getUserName());
-        if (exists == 1) {
+        if (exists != null && exists > 0) {
             throw new BlogException(BlogExceptionEnum.USER_EXISTS);
-        } else {
-            user.setPassword(Crypt.encrypt(user.getPassword()));
-            userMapper.insert(user);
-            Long id = user.getUserId();
-            roleId.stream().forEach((String item) -> {
+        }
+        user.setPassword(Crypt.encrypt(user.getPassword()));
+        userMapper.insert(user);
+        Long id = user.getUserId();
+        if (roleId != null && !roleId.isEmpty()) {
+            for (String item : roleId) {
+                if (item == null || item.trim().isEmpty()) {
+                    continue;
+                }
                 UserRole userRole = new UserRole();
                 userRole.setRoleId(Long.parseLong(item));
                 userRole.setUserId(id);
                 userRoleMapper.insert(userRole);
-            });
-            return id;
+            }
         }
+        return id;
     }
 
 
@@ -179,7 +187,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public UserInfoVO getInfo() {
         UserInfoVO info = new UserInfoVO();
-        String id = (String) StpUtil.getLoginId();
+        String id = String.valueOf(StpUtil.getLoginId());
         User user = userMapper.selectById(id);
         info.setUser(user);
         List<String> permissions = StpUtil.getPermissionList();

@@ -16,15 +16,15 @@ public interface ArticleService  extends IService<Article> {
 
     PageInfo queryManyArticle(Integer offset, Integer limit);
 
-    Integer deleteOneArticle(Integer id);
+    Integer deleteOneArticle(Long id);
 
     boolean deleteManyArticle(ArrayList<Long> id);
 
     Article queryOneArticle(Long id);
 
-    void favor(Integer id);
+    void favor(Long id);
 
-    void visit(Integer id);
+    void visit(Long id);
 
 
     ArticleTableHeader ArticleTableHeader();

@@ -33,7 +33,7 @@ public class MenuController {
     }
 
     @ApiOperation("删除一个菜单")
-    @GetMapping("/deleteMenu")
+    @RequestMapping(value = "/deleteMenu", method = {RequestMethod.GET, RequestMethod.DELETE})
     public ApiRestResponse deleteMenuById(@RequestParam Long id) {
         if (menuService.deleteMenuByOne(id)) {
             return ApiRestResponse.success();
@@ -72,7 +72,7 @@ public class MenuController {
     @ApiOperation("查询一个菜单列表")
     @GetMapping("/menu")
 
-    public ApiRestResponse queryOneMenu(Integer id) {
+    public ApiRestResponse queryOneMenu(Long id) {
         Menu menu = menuService.queryOneMenu(id);
         return ApiRestResponse.success(menu);
     }

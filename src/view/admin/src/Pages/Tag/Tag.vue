@@ -30,8 +30,8 @@ const router = useRouter();
 
 
 onMounted(async () => {
-  let {result}: any = await store.queryManyTag(1, 9999);
-  options.value = result.list;
+  const {result}: any = await store.queryManyTag(1, 9999);
+  options.value = Array.isArray(result) ? result : (Array.isArray(result?.list) ? result.list : []);
 });
 
 const ruleFormRef = ref();
@@ -50,6 +50,7 @@ async function sureDeleteTagList() {
       message: `删除成功，删除${result}条记录`,
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('tag-refresh'));
   } else {
     ElMessage.error({
       message: "删除失败",
@@ -68,6 +69,7 @@ async function createTag() {
       message: "创建标签成功",
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('tag-refresh'));
   } else {
     ElMessage.error({
       message: "创建标签失败",
@@ -96,6 +98,7 @@ async function changeTags() {
       message: "修改标签成功",
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('tag-refresh'));
   } else {
     ElMessage.error({
       message: "修改标签失败",

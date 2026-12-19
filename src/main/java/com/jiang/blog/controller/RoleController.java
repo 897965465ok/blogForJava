@@ -45,7 +45,7 @@ public class RoleController {
         if (result == 1) {
             return ApiRestResponse.success();
         } else {
-            return ApiRestResponse.error(404, "创建失败");
+            return ApiRestResponse.error(400, "创建失败");
         }
     }
 
@@ -57,7 +57,7 @@ public class RoleController {
         if (result == 1) {
             return ApiRestResponse.success();
         } else {
-            return ApiRestResponse.error(404, "创建失败");
+            return ApiRestResponse.error(400, "修改失败");
         }
     }
 
@@ -69,7 +69,7 @@ public class RoleController {
         if (result > 0) {
             return ApiRestResponse.success(result);
         } else {
-            return ApiRestResponse.error(404, "删除失败");
+            return ApiRestResponse.error(400, "删除失败");
         }
     }
 

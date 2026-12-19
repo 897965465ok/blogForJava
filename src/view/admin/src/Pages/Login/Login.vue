@@ -65,6 +65,7 @@
 <script setup>
 import {ref} from 'vue';
 import {User, Lock} from '@element-plus/icons-vue'
+import {ElMessage} from 'element-plus'
 import * as blogApi from '@/api/BlogApi'
 import {useRouter} from 'vue-router';
 import Cookies from "js-cookie";
@@ -77,7 +78,6 @@ const form = ref({
   username: '',
   password: '',
   email: '',
-  childWindow: '',
 });
 
 const rules = ref({
@@ -91,22 +91,27 @@ const rules = ref({
 
 const loginForm = ref(null);
 
-const onSubmit = (formName) => {
+const onSubmit = () => {
+  if (!loginForm.value) return;
   loginForm.value.validate(async (valid) => {
-    if (valid) {
-      loading.value = true
+    if (!valid) return false;
+    loading.value = true;
+    try {
       const {username: account, password, email} = form.value;
-      let {data} = await blogApi.userLogin(account, password, email)
-      if (data.code == 200) {
-        let expires = new Date(new Date() * 1 + data.result.tokenTimeout * 1000);
-        Cookies.set('token', data.result.tokenValue, {expires: expires})
+      const {data} = await blogApi.userLogin(account, password, email);
+      if (data && data.code === 200) {
+        const expires = new Date(Date.now() + Number(data.result.tokenTimeout || 3600) * 1000);
+        Cookies.set('token', data.result.tokenValue, {expires});
         await use_Store.setUserInfo(data.result);
-        await router.push("/menu")
+        ElMessage.success('登录成功，欢迎回来');
+        await router.push('/home');
       } else {
-        loading.value = false
+        ElMessage.error(data?.message || '账号或密码错误');
       }
-    } else {
-      return false;
+    } catch (err) {
+      ElMessage.error('登录请求失败，请检查网络或服务状态');
+    } finally {
+      loading.value = false;
     }
   });
 };

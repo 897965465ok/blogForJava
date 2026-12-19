@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -62,6 +63,16 @@ public class MinioServiceClient implements InitializingBean {
      * 上传
      */
     public String putObject(MultipartFile multipartFile) {
+        return putObject(multipartFile, multipartFile != null ? multipartFile.getOriginalFilename() : null);
+    }
+
+    /**
+     * 按指定对象名上传
+     */
+    public String putObject(MultipartFile multipartFile, String objectName) {
+        if (multipartFile == null || objectName == null || objectName.trim().isEmpty()) {
+            throw new IllegalArgumentException("上传文件或文件名不能为空");
+        }
         // bucket 不存在，创建
         try {
             boolean exists = minioClient.bucketExists(this.bucket);
@@ -70,26 +81,19 @@ public class MinioServiceClient implements InitializingBean {
                 minioClient.makeBucket(this.bucket);
             }
             try (InputStream inputStream = multipartFile.getInputStream()) {
-                // 上传文件的名称
-                String originalFileName = multipartFile.getOriginalFilename();
-                // PutObjectOptions，上传配置(文件大小，内存中文件分片大小)
-                //  PutObjectOptions putObjectOptions = new PutObjectOptions(multipartFile.getSize(), PutObjectOptions.MIN_MULTIPART_SIZE);
+                String safeName = objectName.replace('\\', '/');
+                int slash = safeName.lastIndexOf('/');
+                if (slash >= 0) {
+                    safeName = safeName.substring(slash + 1);
+                }
+                if (safeName.isEmpty() || safeName.contains("..")) {
+                    throw new IllegalArgumentException("非法文件名: " + objectName);
+                }
                 PutObjectOptions putObjectOptions = new PutObjectOptions(multipartFile.getSize(), -1L);
-                // 文件的ContentType
                 putObjectOptions.setContentType(multipartFile.getContentType());
 
-                minioClient.putObject(this.bucket, originalFileName, inputStream, putObjectOptions);
-                String fileName = UriUtils.encode(originalFileName, StandardCharsets.UTF_8);
-
-               /* HashMap<String, Object> fileMap = new HashMap<>();
-               //获取文件后缀
-                String suffix = originalFileName.substring(originalFileName.lastIndexOf(".") + 1);
-                //匹配数据将数据返回
-                fileMap.put("fileName", fileName);
-                fileMap.put("fileSuffix", suffix);
-                fileMap.put("originalName", originalFileName);
-                fileMap.put("url", bucket + "/" + fileName);
-                fileMap.put("fullUrl", serverUrl + "/" + bucket + "/" + fileName);*/
+                minioClient.putObject(this.bucket, safeName, inputStream, putObjectOptions);
+                String fileName = UriUtils.encode(safeName, StandardCharsets.UTF_8);
 
                 // 返回访问路径
                 return serverUrl + "/" + bucket + "/" + fileName;
@@ -103,19 +107,16 @@ public class MinioServiceClient implements InitializingBean {
      * 文件下载
      */
     public void download(String fileName, HttpServletResponse response) {
-        // 从链接中得到文件名
-        InputStream inputStream;
         try {
             ObjectStat stat = minioClient.statObject(bucket, fileName);
-            inputStream = minioClient.getObject(bucket, fileName);
-            response.setContentType(stat.contentType());
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
-            IOUtils.copy(inputStream, response.getOutputStream());
-            inputStream.close();
+            try (InputStream inputStream = minioClient.getObject(bucket, fileName)) {
+                response.setContentType(stat.contentType());
+                response.setCharacterEncoding("UTF-8");
+                response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
+                IOUtils.copy(inputStream, response.getOutputStream());
+            }
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("有异常：" + e);
+            throw new RuntimeException("下载文件失败: " + fileName, e);
         }
     }
 
@@ -233,7 +234,7 @@ public class MinioServiceClient implements InitializingBean {
             if (flag) {
                 return minioClient.listObjects(bucketName);
             }
-            return null;
+            return Collections.emptyList();
         } catch (XmlParserException e) {
             throw new RuntimeException(e);
         }
@@ -283,21 +284,24 @@ public class MinioServiceClient implements InitializingBean {
      * @throws Exception
      */
     public boolean removeObject(String objectName) {
-        boolean flag = bucketExists(this.bucket);
-        if (flag) {
-            List<String> objectList = listObjectNames(this.bucket);
-            for (String s : objectList) {
-                if (s.equals(objectName)) {
-                    try {
-                        minioClient.removeObject(this.bucket, objectName);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                    return true;
-                }
-            }
+        if (objectName == null || objectName.trim().isEmpty()) {
+            return false;
         }
-        return false;
+        try {
+            if (!bucketExists(this.bucket)) {
+                return false;
+            }
+            minioClient.statObject(this.bucket, objectName);
+            minioClient.removeObject(this.bucket, objectName);
+            return true;
+        } catch (io.minio.errors.ErrorResponseException e) {
+            if (e.errorResponse() != null && "NoSuchKey".equals(e.errorResponse().errorCode().code())) {
+                return false;
+            }
+            throw new RuntimeException(e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**

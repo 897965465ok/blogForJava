@@ -1,14 +1,12 @@
 import {defineStore} from "pinia";
 import * as BlogApi from "@/api/BlogApi";
-// $reset() 重置
-// $patch 批量修改
-// $state 替换
+
 export const useStore = defineStore("index", {
     state: () => {
         return {
             sideSwitch: false,
-            treeMap: {},
-            userInfo: {}
+            treeMap: [] as any[],
+            userInfo: {} as Record<string, any>
         };
     },
     getters: {
@@ -16,21 +14,24 @@ export const useStore = defineStore("index", {
     },
     actions: {
         async getRouter() {
-            let {result} = await BlogApi.getRouter();
-            this.treeMap = result;
+            const {result} = await BlogApi.getRouter();
+            this.treeMap = Array.isArray(result) ? result : [];
             return this.treeMap;
         },
         setSideSwitch() {
             this.sideSwitch = !this.sideSwitch;
         },
         async setUserInfo(content: any) {
-            this.userInfo = content;
+            this.userInfo = content || {};
         },
-        auth(pemers: String) {
-            // @ts-ignore
-            return this.getUserInfo.permissions.includes(pemers);
+        auth(perm: string) {
+            const roles: string[] = Array.isArray(this.userInfo?.roles) ? this.userInfo.roles : [];
+            if (roles.includes("admin")) {
+                return true;
+            }
+            const permissions: string[] = Array.isArray(this.userInfo?.permissions) ? this.userInfo.permissions : [];
+            return permissions.includes(perm);
         },
-
     },
     persist: true,
 });

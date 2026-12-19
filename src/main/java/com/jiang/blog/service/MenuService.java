@@ -15,7 +15,7 @@ public interface MenuService extends IService<Menu> {
 
     MenuTableHeader queryMenuTableHeader();
 
-    Menu queryOneMenu(Integer id);
+    Menu queryOneMenu(Long id);
 
 
     Integer updateOneMenu(Menu menu);

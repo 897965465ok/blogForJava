@@ -49,7 +49,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     @Override
     public PageInfo queryManyArticle(Integer offset, Integer limit) {
         // DESC表示降序
-        PageHelper.startPage(offset, limit, "id");
+        PageHelper.startPage(offset, limit, "id DESC");
         List<Article> articles = articleMapper.queryArticles(offset, limit);
         PageInfo pageinfo = new PageInfo<>(articles);
 
@@ -58,12 +58,17 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     @Transactional
-    public Integer deleteOneArticle(Integer id) {
-        Article article = articleMapper.selectById(id.longValue());
-        if (article != null && article.getName() != null) {
-            minioServiceClient.removeObject(article.getName());
+    public Integer deleteOneArticle(Long id) {
+        Article article = articleMapper.selectById(id);
+        int deleted = articleMapper.deleteById(id);
+        if (deleted > 0 && article != null && article.getName() != null) {
+            try {
+                minioServiceClient.removeObject(article.getName());
+            } catch (Exception e) {
+                log.warn("删除 Minio 文件失败: {}", article.getName(), e);
+            }
         }
-        return articleMapper.deleteById(id.longValue());
+        return deleted;
     }
 
     @Override
@@ -91,27 +96,19 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     @Transactional
-    public void favor(Integer id) {
-        Article article = articleMapper.selectById(id.longValue());
-        if (null == article) {
+    public void favor(Long id) {
+        int updated = articleMapper.incrementLike(id);
+        if (updated == 0) {
             throw new BlogException(BlogExceptionEnum.ARTICLE_NOT_EXISTS);
-        } else {
-            article.setLike(article.getLike() + 1);
-            article.setUpdatedAt(new Date());
-            articleMapper.updateById(article);
         }
     }
 
     @Override
     @Transactional
-    public void visit(Integer id) {
-        Article article = articleMapper.selectById(id.longValue());
-        if (null == article) {
+    public void visit(Long id) {
+        int updated = articleMapper.incrementWatchNumber(id);
+        if (updated == 0) {
             throw new BlogException(BlogExceptionEnum.ARTICLE_NOT_EXISTS);
-        } else {
-            article.setWhatchNumber(article.getWhatchNumber() + 1);
-            article.setUpdatedAt(new Date());
-            articleMapper.updateById(article);
         }
     }
 
@@ -122,30 +119,61 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     }
 
     @Override
+    @Transactional
     public String addOneArticle(ArticleAndFileVO articleAndFileVO) {
+        MultipartFile file = articleAndFileVO.getFile();
+        if (file == null || file.isEmpty()) {
+            throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), "上传文件不能为空");
+        }
         Article target = new Article();
         BeanUtils.copyProperties(articleAndFileVO, target);
-        MultipartFile file = articleAndFileVO.getFile();
-        String fileUrl = minioServiceClient.putObject(file);
-        target.setName(file.getOriginalFilename());
+        target.setHot(parseNullableLong(articleAndFileVO.getHot()));
+        target.setSideArticle(parseNullableLong(articleAndFileVO.getSideArticle()));
+        String safeFileName = extractSafeFileName(file.getOriginalFilename());
+        String fileUrl = minioServiceClient.putObject(file, safeFileName);
+        target.setName(safeFileName);
         target.setArticlePath(fileUrl);
         target.setCreatedAt(new Date());
         target.setUpdatedAt(new Date());
-        this.save(target);
+        try {
+            this.save(target);
+        } catch (Exception e) {
+            safeRemoveObject(safeFileName);
+            throw e;
+        }
         return fileUrl;
-
     }
 
     @Override
+    @Transactional
     public String updateOneArticle(Article article, MultipartFile file) {
-        // 从 Minio 删除旧文件
-        minioServiceClient.removeObject(article.getName());
-        // 上传新内容到 Minio
-        String fileUrl = minioServiceClient.putObject(file);
-        article.setArticlePath(fileUrl);
-        article.setName(file.getOriginalFilename());
+        if (article == null || article.getId() == null) {
+            throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR);
+        }
+        Article existing = articleMapper.selectById(article.getId());
+        if (existing == null) {
+            throw new BlogException(BlogExceptionEnum.ARTICLE_NOT_EXISTS);
+        }
+        String oldFileName = existing.getName();
+        String newFileName = null;
+        if (file != null && !file.isEmpty()) {
+            newFileName = extractSafeFileName(file.getOriginalFilename());
+            String fileUrl = minioServiceClient.putObject(file, newFileName);
+            article.setArticlePath(fileUrl);
+            article.setName(newFileName);
+        }
         article.setUpdatedAt(new Date());
-        this.updateById(article);
+        try {
+            this.updateById(article);
+        } catch (Exception e) {
+            if (newFileName != null) {
+                safeRemoveObject(newFileName);
+            }
+            throw e;
+        }
+        if (newFileName != null && oldFileName != null && !oldFileName.equals(newFileName)) {
+            safeRemoveObject(oldFileName);
+        }
         return "成功";
     }
 
@@ -156,18 +184,20 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         for (MultipartFile file : files) {
             try {
                 String originalName = file.getOriginalFilename();
-                if (originalName == null || !originalName.endsWith(".md")) continue;
+                if (originalName == null || !originalName.toLowerCase().endsWith(".md")) continue;
 
-                // 从路径中提取文件夹名作为 tag
+                // 兼容 Windows/Unix 路径分隔符，提取文件夹名作为 tag
+                String normalized = originalName.replace('\\', '/');
                 String tag = "";
-                String fileName = originalName;
-                if (originalName.contains("/")) {
-                    String[] parts = originalName.split("/");
+                String fileName = normalized;
+                if (normalized.contains("/")) {
+                    String[] parts = normalized.split("/");
                     if (parts.length >= 2) {
-                        tag = parts[0];
+                        tag = parts[parts.length - 2];
                         fileName = parts[parts.length - 1];
                     }
                 }
+                fileName = extractSafeFileName(fileName);
 
                 // 读取 markdown 内容
                 StringBuilder content = new StringBuilder();
@@ -179,8 +209,8 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                     }
                 }
 
-                // 上传到 Minio
-                String fileUrl = minioServiceClient.putObject(file);
+                // 上传到 Minio（与数据库 article.name 保持一致）
+                String fileUrl = minioServiceClient.putObject(file, fileName);
                 if (fileUrl == null) continue;
 
                 // 创建文章记录
@@ -188,7 +218,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 article.setName(fileName);
                 article.setArticlePath(fileUrl);
                 article.setTag(tag);
-                String title = fileName.replaceAll("\\.md$", "");
                 article.setContent(content.toString());
                 article.setCreatedAt(new Date());
                 article.setUpdatedAt(new Date());
@@ -199,5 +228,38 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             }
         }
         return count;
+    }
+
+    private Long parseNullableLong(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(value.trim());
+        } catch (NumberFormatException e) {
+            log.warn("无法解析为 Long 的字段值: {}", value);
+            return null;
+        }
+    }
+
+    private String extractSafeFileName(String originalName) {
+        if (originalName == null || originalName.trim().isEmpty()) {
+            throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), "文件名不能为空");
+        }
+        String normalized = originalName.replace('\\', '/');
+        int lastSlash = normalized.lastIndexOf('/');
+        String baseName = lastSlash >= 0 ? normalized.substring(lastSlash + 1) : normalized;
+        if (baseName.isEmpty() || baseName.contains("..")) {
+            throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), "非法文件名");
+        }
+        return baseName;
+    }
+
+    private void safeRemoveObject(String objectName) {
+        try {
+            minioServiceClient.removeObject(objectName);
+        } catch (Exception e) {
+            log.warn("删除 Minio 文件失败: {}", objectName, e);
+        }
     }
 }

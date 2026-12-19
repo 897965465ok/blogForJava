@@ -10,55 +10,40 @@ const api = axios.create({
     },
 })
 
-// 环境的切换
-// @ts-ignore
-switch (process.env.NODE_ENV) {
-    case "development": {
-        api.defaults.baseURL = "http://localhost:8888"
-        break
-    }
-    case "debug": {
-        api.defaults.baseURL = "http://146.56.206.160:8888"
-        break
-    }
-    case "production": {
-        api.defaults.baseURL = "http://146.56.206.160:8888"
-        break
-    }
-    default: {
-        api.defaults.baseURL = "http://localhost:8888"
-    }
+// 优先读取 Vite 环境变量 VITE_API_BASE_URL，未配置时回退默认地址
+const envBaseUrl = import.meta.env.VITE_API_BASE_URL;
+if (envBaseUrl) {
+    api.defaults.baseURL = envBaseUrl;
+} else {
+    api.defaults.baseURL = import.meta.env.MODE === "development"
+        ? "http://localhost:8888"
+        : window.location.origin;
 }
 
-api.interceptors.response.use((config) => {
-        let {status, data} = config
-        switch (status) {
-            case 200: {
-                if (data.code == 200) {
-                    return config
-                }
-            }
-            case 400: {
+const NOT_LOGIN_CODES = new Set([11011, 11012, 11013, 11014, 11015, 11016, 20010]);
 
-                return config
+api.interceptors.response.use((response) => {
+        const {status, data} = response;
+        if (status === 200 && data && NOT_LOGIN_CODES.has(Number(data.code))) {
+            Cookies.remove("token");
+            if (window.location.hash !== "#/login") {
+                window.location.hash = "#/login";
             }
-            case 500: {
-                return config
-            }
-            case 302: {
-                return config
-            }
-            default: {
-                return config
-            }
+            return Promise.reject(new Error(data.message || "未登录或登录已过期"));
         }
+        return response;
     },
     (error) => {
         return Promise.reject(error);
     })
 
 api.interceptors.request.use((config: any) => {
-    config.headers.token = Cookies.get("token");
+    const token = Cookies.get("token");
+    if (token) {
+        config.headers.token = token;
+    } else {
+        delete config.headers.token;
+    }
     return config;
 }, (error) => {
     return Promise.reject(error);

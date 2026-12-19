@@ -1,135 +1,159 @@
 <script lang='ts' setup>
-import {onBeforeMount, onBeforeUnmount, onMounted, reactive, ref, watchEffect} from 'vue'
+import {computed, onBeforeMount, onBeforeUnmount, onMounted, ref} from 'vue'
 import {useStore} from '@/stores/article'
-import {useRoute, useRouter} from 'vue-router';
 import * as blogApi from '@/api/BlogApi'
+import {formatCellValue} from '@/utils/format'
 
-const articleList = ref();
-const store = useStore();
-const {articles} = store;
-const columns = ref();
-const pageInfo = ref();
+const store = useStore()
+const articleList = ref<any[]>([])
+const columns = ref<Array<{ prop: string; label: string }>>([])
+const pageInfo = ref<any>(null)
+const loading = ref(false)
+const keyword = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
 
+const emit = defineEmits(['check'])
 
-/**
- * 路由对象
- */
-const route = useRoute();
-/**
- * 路由实例
- */
-const router = useRouter();
-//console.log('1-开始创建组件-setup')
-/**
- * 数据部分
- */
-const data = reactive({})
-
-// 加载数据的函数
-async function loadData() {
-  pageInfo.value = await articles(1, 7)
-  articleList.value = pageInfo.value.list;
-  columns.value = await blogApi.queryArticleTableHeader()
-}
-
-
-onBeforeMount(async () => {
-  await loadData()
+const filteredList = computed(() => {
+  const q = keyword.value.trim().toLowerCase()
+  if (!q) return articleList.value
+  return articleList.value.filter((row) =>
+    String(row.name || '').toLowerCase().includes(q) ||
+    String(row.tag || '').toLowerCase().includes(q)
+  )
 })
 
-// 监听文章刷新事件
+async function loadData(page = currentPage.value, size = pageSize.value) {
+  loading.value = true
+  try {
+    const res = await store.articles(page, size)
+    pageInfo.value = res
+    articleList.value = Array.isArray(res?.list) ? res.list : []
+    if (columns.value.length === 0) {
+      columns.value = await blogApi.queryArticleTableHeader()
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+function handleRefreshEvent() {
+  loadData(1, pageSize.value)
+}
+
+onBeforeMount(() => {
+  loadData(1, pageSize.value)
+})
+
 onMounted(() => {
-  window.addEventListener('article-refresh', loadData)
+  window.addEventListener('article-refresh', handleRefreshEvent)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('article-refresh', loadData)
+  window.removeEventListener('article-refresh', handleRefreshEvent)
 })
-
-watchEffect(() => {
-})
-// 使用toRefs解构
-// let { } = { ...toRefs(data) } 
-
-const eimits = defineEmits(['check'])
 
 function handleSelectionChange(selection: any) {
-  eimits('check', selection)
-
+  emit('check', selection)
 }
 
-// 格式化日期
-function formatDate(val: any): string {
-  if (!val) return '-'
-  const d = new Date(val)
-  if (isNaN(d.getTime())) return val
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+async function handlePageChange(page: number) {
+  currentPage.value = page
+  await loadData(page, pageSize.value)
 }
 
-// 格式化单元格（自动识别日期字段和布尔/开关字段）
-function formatCell(row: any, column: any): string {
-  const val = row[column.property]
-  const prop = column.property
-  // 日期字段
-  if (prop.endsWith('At') || prop.endsWith('time') || prop === 'createdAt' || prop === 'updatedAt' || prop === 'deletedAt') {
-    return formatDate(val)
-  }
-  // 空值
-  if (val === null || val === undefined) return '-'
-  return String(val)
+async function handleSizeChange(size: number) {
+  pageSize.value = size
+  currentPage.value = 1
+  await loadData(1, size)
 }
-
-
-async function jump(current: number) {
-  pageInfo.value = await articles(current * 1, 7)
-  articleList.value = pageInfo.value.list;
-}
-
 </script>
 
 <template>
-  <el-table :data="articleList" border @selection-change="handleSelectionChange">
-    <el-table-column class="column" type="selection"></el-table-column>
-    <el-table-column v-for="col in columns" :key="col.prop" :label="col.label" :prop="col.prop"
-                     :show-overflow-tooltip="true" align="center">
+  <div class="table-card">
+    <div class="table-toolbar">
+      <el-input
+        v-model="keyword"
+        placeholder="搜索文章标题或标签..."
+        clearable
+        style="max-width: 280px"
+        prefix-icon="Search"
+      />
+      <el-button icon="Refresh" @click="loadData()">刷新</el-button>
+    </div>
 
-      <template v-slot:header="{ column }">
-        <div class="column">
-          {{ column.label }}
-        </div>
-      </template>
-      <template v-slot:default="{ row, column }">
-        <div class="column">
-          {{ formatCell(row, column) }}
-        </div>
-      </template>
+    <el-table
+      v-loading="loading"
+      :data="filteredList"
+      class="modern-table"
+      stripe
+      empty-text="暂无文章数据"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" width="48" align="center" />
+      <el-table-column
+        v-for="col in columns"
+        :key="col.prop"
+        :label="col.label"
+        :prop="col.prop"
+        :min-width="col.prop === 'name' || col.prop === 'articlePath' ? 180 : 110"
+        show-overflow-tooltip
+        align="center"
+      >
+        <template #default="{ row }">
+          <el-tag v-if="col.prop === 'tag' && row.tag" size="small" effect="light">{{ row.tag }}</el-tag>
+          <span v-else>{{ formatCellValue(row, col.prop) }}</span>
+        </template>
+      </el-table-column>
+    </el-table>
 
-    </el-table-column>
-  </el-table>
-
-  <div class="demo-pagination-block">
-    <el-pagination v-if="pageInfo" @current-change="jump" v-model:page-size="pageInfo.pageSize"
-                   :total="Number(pageInfo.total)"
-                   layout="total, prev, pager, next, jumper">
-    </el-pagination>
+    <div v-if="pageInfo" class="table-pagination">
+      <el-pagination
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 20, 50]"
+        :total="Number(pageInfo.total || 0)"
+        layout="total, sizes, prev, pager, next, jumper"
+        @current-change="handlePageChange"
+        @size-change="handleSizeChange"
+      />
+    </div>
   </div>
-
 </template>
 
 <style lang="scss" scoped>
-.el-table {
-  min-width: 1500px;
+.table-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  margin-top: 14px;
 }
 
-.column {
-  height: 25px;
-  text-align: center;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-  display: block;
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
+.modern-table {
+  width: 100%;
 
+  :deep(th.el-table__cell) {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+  }
+}
+
+.table-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
 </style>

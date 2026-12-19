@@ -26,7 +26,9 @@ import java.util.Arrays;
 public class LogAspect {
     private final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
-    // 切点表达式有点恶心
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    // 切点表达式
     @Pointcut("execution(public * com.jiang.blog.controller.*.*(..))")
     public void webLog() {
 
@@ -34,23 +36,33 @@ public class LogAspect {
 
     @Before("webLog()")
     public void doBefore(JoinPoint joinpoint) {
-//        joinpoint 里面有类的信息
         // 收到请求，记录请求内容
         ServletRequestAttributes attributes =
                 (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            return;
+        }
         HttpServletRequest request = attributes.getRequest();
+        String methodName = joinpoint.getSignature().getName();
         log.info("URL:" + request.getRequestURL().toString());
-        log.info("HTTP_MOEDTH:" + request.getMethod());
+        log.info("HTTP_METHOD:" + request.getMethod());
         log.info("Ip:" + request.getRemoteAddr());
-        log.info("CLASS_METHOD:" + joinpoint.getSignature().getDeclaringTypeName() + "." + joinpoint.getSignature().getName());
-        log.info("ARGS:" + Arrays.toString(joinpoint.getArgs()));
+        log.info("CLASS_METHOD:" + joinpoint.getSignature().getDeclaringTypeName() + "." + methodName);
+        if ("userLogin".equals(methodName) || "userRegister".equals(methodName) || "userUpdate".equals(methodName)) {
+            log.info("ARGS:[REDACTED]");
+        } else {
+            log.info("ARGS:" + Arrays.toString(joinpoint.getArgs()));
+        }
     }
 
     // 请求后信息
     @AfterReturning(returning = "res", pointcut = "webLog()")
-    public void doAfterReturning(Object res) throws JsonProcessingException {
-        log.info("RESPONSE:" + new ObjectMapper().writeValueAsString(res));
-
+    public void doAfterReturning(Object res) {
+        try {
+            log.info("RESPONSE:" + OBJECT_MAPPER.writeValueAsString(res));
+        } catch (JsonProcessingException e) {
+            log.warn("RESPONSE serialization failed: {}", e.getMessage());
+        }
     }
 
 }

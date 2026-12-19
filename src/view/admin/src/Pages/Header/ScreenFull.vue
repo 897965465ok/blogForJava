@@ -1,40 +1,38 @@
 <template>
-  <div id="screenFul" @click="handleFullScreen">
-    <el-icon>
-      <FullScreen/>
+  <button class="tool-btn" type="button" title="全屏切换" @click="handleFullScreen">
+    <el-icon :size="18">
+      <FullScreen />
     </el-icon>
-  </div>
+  </button>
 </template>
 
 <script lang="ts" setup>
 import screenfull from 'screenfull'
-import {ref} from 'vue'
-
-const icon = ref(screenfull.isFullscreen)
 
 const handleFullScreen = () => {
   if (screenfull.isEnabled) {
     screenfull.toggle()
   }
 }
-
-const changeIcon = () => {
-  icon.value = screenfull.isFullscreen
-}
-
-// onMounted(() => {
-//   screenfull.on('', changeIcon)
-// })
-
-// onBeforeMount(() => {
-//   screenfull.off('change')
-// })
 </script>
 
 <style lang="scss" scoped>
-.el-icon {
-  font-size: 25px;
+.tool-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-}
+  transition: background-color 0.2s ease, color 0.2s ease;
 
+  &:hover {
+    background-color: #f1f5f9;
+    color: #4f46e5;
+  }
+}
 </style>

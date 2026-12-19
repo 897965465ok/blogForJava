@@ -1,46 +1,28 @@
 export default {
-    menus: {
-        '/': '首页',
-        home: '首页',
-        users: '用户列表',
-        roles: '角色列表',
-        rights: '权限列表',
-        goods: '商品列表',
-        params: '分类参数',
-        categories: '商品分类',
-        orders: '订单列表',
-        reports: '数据报表'
+    nav: {
+        Index: '控制台',
+        Home: '仪表盘',
+        Article: '文章管理',
+        Menu: '菜单管理',
+        User: '用户管理',
+        Role: '角色管理',
+        Tag: '标签管理',
+    },
+    header: {
+        expand: '展开菜单',
+        collapse: '收起菜单',
+        fullscreen: '全屏切换',
+        language: '切换语言',
+        backDashboard: '返回仪表盘',
+        logout: '退出登录',
     },
     login: {
-        title: '用户登录',
-        btnTitle: '登录'
-    },
-    dialog: {
-        deleteTitle: '确定要删除用户'
+        title: '欢迎回来',
+        btnTitle: '登 录',
     },
     table: {
-        username: '姓名',
-        email: '邮箱',
-        mobile: '手机',
-        role_name: '角色',
-        mg_state: '状态',
-        create_time: '创建时间',
-        action: '操作',
+        refresh: '刷新',
         search: '搜索',
-        adduser: '添加用户',
-        placeholder: '请输入搜索的用户姓名'
+        empty: '暂无数据',
     },
-    message: {
-        updeteSuccess: '更新成功'
-    },
-    driver: {
-        doneBtnText: '完成',
-        closeBtnText: '关闭',
-        nextBtnText: '下一步',
-        prevBtnText: '上一步',
-        guideBtn: '引导按钮',
-        hamburgerBtn: '汉堡按钮',
-        fullScreen: '全屏按钮'
-    }
 }
-  
