@@ -49,7 +49,7 @@
 
     <select id="userExists" parameterType="java.lang.String" resultType="integer">
         SELECT EXISTS
-                   (SELECT 1 FROM sys_user WHERE user_name = #{userName,jdbcType=VARCHAR} AND del_flag = '0')
+                   (SELECT 1 FROM sys_user WHERE user_name = #{userName,jdbcType=VARCHAR} AND (del_flag = '0' OR del_flag IS NULL))
     </select>
 
     <select id="selectByUserName" parameterType="string" resultType="com.jiang.blog.model.pojo.User">
@@ -57,8 +57,8 @@
         <include refid="com.jiang.blog.model.dao.UserMapper.Base_Column_List"/>
         from sys_user
         where user_name = #{account ,jdbcType=VARCHAR}
-          and del_flag = '0'
-          and `status` = '0'
+          and (del_flag = '0' or del_flag IS NULL)
+          and `status` = '1'
     </select>
 
     <select id="queryManyUser" resultType="com.jiang.blog.model.pojo.User">
@@ -66,7 +66,7 @@
         <include refid="Base_Column_List">
         </include>
         from sys_user
-        where del_flag = '0'
+        where del_flag = '0' or del_flag IS NULL
     </select>
 
 
@@ -81,9 +81,9 @@
     <select id="queryPermissionByUserId" resultType="java.lang.String">
         SELECT DISTINCT m.`perms`
         FROM sys_user_role ur
-                 INNER JOIN `sys_role` r ON ur.`role_id` = r.`role_id` AND r.`status` = '0'
+                 INNER JOIN `sys_role` r ON ur.`role_id` = r.`role_id` AND r.`status` = '1'
                  INNER JOIN `sys_role_menu` rm ON ur.`role_id` = rm.`role_id`
-                 INNER JOIN `sys_menu` m ON m.`menu_id` = rm.`menu_id` AND m.`status` = '0'
+                 INNER JOIN `sys_menu` m ON m.`menu_id` = rm.`menu_id` AND m.`status` = '1'
         WHERE ur.`user_id` = #{parseLong,jdbcType=BIGINT}
           AND m.`perms` IS NOT NULL
           AND m.`perms` != ''

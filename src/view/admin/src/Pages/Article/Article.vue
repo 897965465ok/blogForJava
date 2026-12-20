@@ -124,6 +124,7 @@ async function changeArticle() {
       message: `修改成功`,
       type: "success",
     });
+    window.dispatchEvent(new CustomEvent('article-refresh'))
   } else {
     ElMessage.error({
       message: "修改失败",

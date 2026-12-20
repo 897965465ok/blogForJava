@@ -29,7 +29,7 @@ export function formatCellValue(row: Record<string, any>, prop: string): string 
 }
 
 export function getStatusMeta(val: any): { text: string; type: "success" | "danger" | "info" } {
-  if (String(val) === "0") return { text: "正常", type: "success" };
-  if (String(val) === "1") return { text: "停用", type: "danger" };
+  if (String(val) === "1") return { text: "正常", type: "success" };
+  if (String(val) === "0") return { text: "停用", type: "danger" };
   return { text: String(val ?? "-"), type: "info" };
 }

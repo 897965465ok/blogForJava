@@ -60,30 +60,63 @@ onMounted(() => {
 
 
 async function getOneMarkdown(id: any) {
-
-  let {message, code, result} = await BlogApi.queryOneArticle(id);
-  currentArticle = result;
-  console.log(result)
-  if (code == 200 && message == "SUCCESS") {
-    ElMessage.success({
-      message: "打开文章成功",
-      type: "success",
-    });
-    let {data} = await api.get(result.articlePath);
-    editor.setMarkdown(data);
-  } else {
+  try {
+    let {message, code, result} = await BlogApi.queryOneArticle(id);
+    if (code != 200 || message != "SUCCESS" || !result) {
+      ElMessage.error({
+        message: "打开文章失败",
+        type: "error",
+      });
+      return;
+    }
+    currentArticle = result;
+    const dbContent = typeof result.content === 'string' ? result.content : '';
+    if (dbContent.trim().length > 0) {
+      editor.setMarkdown(dbContent);
+      ElMessage.success({
+        message: "打开文章成功",
+        type: "success",
+      });
+      return;
+    }
+    const path = typeof result.articlePath === 'string' ? result.articlePath.trim() : '';
+    if (path.length > 0) {
+      let {data} = await api.get(path);
+      editor.setMarkdown(typeof data === 'string' ? data : '');
+      ElMessage.success({
+        message: "打开文章成功",
+        type: "success",
+      });
+    } else {
+      editor.setMarkdown('');
+      ElMessage.warning({
+        message: "该文章暂无正文内容",
+        type: "warning",
+      });
+    }
+  } catch (err) {
+    console.error("加载文章内容失败:", err);
+    editor.setMarkdown('');
     ElMessage.error({
-      message: "打开文章失败",
+      message: "加载文章正文失败，请检查接口或文件路径",
       type: "error",
     });
   }
-
-
 }
 
 async function changeArticle() {
-   const file = new File([editor.getMarkdown()], currentArticle.name, { type: "text/plain" });
-   return await BlogApi.updateOneArticle(currentArticle,file);
+  if (!currentArticle) {
+    ElMessage.error({
+      message: "未获取到当前文章信息",
+      type: "error",
+    });
+    return { code: 400, message: "FAIL" };
+  }
+  const markdown = editor.getMarkdown();
+  currentArticle.content = markdown;
+  const fileName = currentArticle.name || 'article.md';
+  const file = new File([markdown], fileName, { type: "text/markdown" });
+  return await BlogApi.updateOneArticle(currentArticle, file);
 }
 
 
