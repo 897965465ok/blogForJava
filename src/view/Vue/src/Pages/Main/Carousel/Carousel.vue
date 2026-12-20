@@ -1,228 +1,241 @@
 <template>
-  <el-carousel
-    v-if="displayPictures.length"
-    :interval="4000"
-    class="carousel-box"
-    height="276px"
-    arrow="hover"
-  >
-    <el-carousel-item v-for="(item, index) in displayPictures" :key="index">
-      <div class="slide-wrap">
-        <el-image :src="item.large || item.small" fit="cover" class="slide-img">
-          <div slot="error" class="slide-fallback">
-            <i class="el-icon-picture-outline"></i>
-          </div>
-        </el-image>
-        <div class="slide-overlay">
-          <div class="slide-badge">精选推荐</div>
-          <h2 class="slide-title">探索代码、架构与日常思考</h2>
-          <p class="slide-desc">记录每一次学习与沉淀，打造自己的知识花园</p>
-        </div>
+  <section class="hero-card">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="hero-badge__dot"></span>
+        <span>个人技术博客 · 持续更新</span>
       </div>
-    </el-carousel-item>
-  </el-carousel>
-  <div v-else class="hero-fallback">
-    <div class="hero-orb orb-1"></div>
-    <div class="hero-orb orb-2"></div>
-    <div class="hero-content">
-      <div class="slide-badge">Mblog</div>
-      <h2 class="slide-title">探索代码、架构与日常思考</h2>
-      <p class="slide-desc">记录每一次学习与沉淀，打造自己的知识花园</p>
+      <h1 class="hero-title">探索代码、思考与技术笔记</h1>
+      <p class="hero-desc">记录全栈开发实践、前端架构思考与系统化技术学习笔记</p>
       <div class="hero-actions">
-        <router-link to="/note" class="hero-btn hero-btn-primary">浏览分类笔记</router-link>
+        <router-link to="/note" class="hero-btn hero-btn-primary">
+          <span>浏览分类笔记</span>
+          <span class="hero-arrow">→</span>
+        </router-link>
         <router-link to="/about" class="hero-btn hero-btn-ghost">关于我</router-link>
       </div>
     </div>
-  </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 360 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
+        <defs>
+          <linearGradient id="heroAccent" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4f46e5" />
+            <stop offset="100%" stop-color="#6366f1" />
+          </linearGradient>
+          <filter id="heroShadow" x="-15%" y="-15%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#3525cd" flood-opacity="0.12" />
+          </filter>
+        </defs>
+        <!-- 点阵背景 -->
+        <g fill="currentColor" opacity="0.12">
+          <circle cx="24" cy="24" r="2" /><circle cx="56" cy="24" r="2" /><circle cx="88" cy="24" r="2" /><circle cx="120" cy="24" r="2" />
+          <circle cx="240" cy="176" r="2" /><circle cx="272" cy="176" r="2" /><circle cx="304" cy="176" r="2" /><circle cx="336" cy="176" r="2" />
+        </g>
+        <!-- 光晕 -->
+        <circle cx="188" cy="105" r="82" fill="#4f46e5" opacity="0.08" />
+        <!-- 底层浏览器卡片 -->
+        <g filter="url(#heroShadow)" transform="translate(36, 28)">
+          <rect width="268" height="156" rx="14" class="svg-surface" stroke-width="1.2" />
+          <rect x="0" y="0" width="268" height="28" rx="14" class="svg-muted" />
+          <circle cx="18" cy="14" r="3.5" fill="#fb7185" opacity="0.8" />
+          <circle cx="30" cy="14" r="3.5" fill="#fbbf24" opacity="0.8" />
+          <circle cx="42" cy="14" r="3.5" fill="#34d399" opacity="0.8" />
+          <rect x="64" y="10" width="110" height="8" rx="4" class="svg-line" />
+          <!-- 左侧文章骨架 -->
+          <rect x="18" y="44" width="136" height="44" rx="8" class="svg-muted" />
+          <rect x="28" y="54" width="44" height="6" rx="3" fill="url(#heroAccent)" opacity="0.7" />
+          <rect x="28" y="66" width="108" height="5" rx="2.5" class="svg-line" />
+          <rect x="28" y="75" width="76" height="4" rx="2" class="svg-line-soft" />
+          <rect x="18" y="98" width="136" height="44" rx="8" class="svg-muted" />
+          <rect x="28" y="108" width="52" height="6" rx="3" fill="#6366f1" opacity="0.5" />
+          <rect x="28" y="120" width="100" height="5" rx="2.5" class="svg-line" />
+          <rect x="28" y="129" width="64" height="4" rx="2" class="svg-line-soft" />
+          <!-- 右侧几何图表卡片 -->
+          <rect x="168" y="44" width="82" height="98" rx="8" class="svg-accent-box" />
+          <path d="M180 120 L198 96 L216 106 L236 74" stroke="url(#heroAccent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <circle cx="236" cy="74" r="4" fill="#4f46e5" />
+          <rect x="180" y="56" width="40" height="5" rx="2.5" fill="#4f46e5" opacity="0.55" />
+        </g>
+        <!-- 右上悬浮代码徽章 -->
+        <g filter="url(#heroShadow)" transform="translate(260, 12) rotate(5)">
+          <rect width="74" height="42" rx="10" fill="url(#heroAccent)" />
+          <text x="37" y="26" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, SFMono-Regular, monospace">&lt;/&gt;</text>
+        </g>
+      </svg>
+    </div>
+  </section>
 </template>
 
 <script>
-import { mapState } from "vuex";
-
 export default {
-  name: "Carousel",
-  computed: {
-    ...mapState({
-      displayPictures(state) {
-        var list = state.pictures && state.pictures.length ? state.pictures : [];
-        if (list.length <= 5) {
-          return list;
-        }
-        var maxStart = Math.max(0, list.length - 5);
-        var start = Math.floor(Math.random() * maxStart);
-        return list.slice(start, start + 5);
-      }
-    })
-  }
+  name: "Carousel"
 };
 </script>
 
 <style lang="scss" scoped>
-.carousel-box {
-  width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-  margin-bottom: 24px;
-}
-
-.slide-wrap {
+.hero-card {
   position: relative;
-  width: 100%;
-  height: 276px;
-}
-
-.slide-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.slide-fallback {
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 40px;
-}
-
-.slide-overlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 40px 28px 24px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.72) 100%);
-  color: #ffffff;
-}
-
-.hero-fallback {
-  position: relative;
-  overflow: hidden;
-  height: 276px;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 36px 40px;
-  margin-bottom: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: linear-gradient(125deg, #4338ca 0%, #6366f1 50%, #8b5cf6 100%);
-  color: #ffffff;
-  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.22);
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
+.hero-left {
+  flex: 1;
+  min-width: 0;
+  padding-right: 24px;
 }
 
-.orb-1 {
-  width: 280px;
-  height: 280px;
-  top: -110px;
-  right: 60px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
-}
-
-.orb-2 {
-  width: 220px;
-  height: 220px;
-  bottom: -90px;
-  right: -30px;
-  background: radial-gradient(circle, rgba(236, 72, 153, 0.34) 0%, rgba(236, 72, 153, 0) 70%);
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.slide-badge {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.2);
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
   padding: 4px 12px;
   border-radius: 999px;
-  margin-bottom: 14px;
-  letter-spacing: 0.3px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 18px;
 }
 
-.slide-title {
-  margin: 0 0 10px;
-  font-size: 28px;
+.hero-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 8px;
+}
+
+.hero-title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  line-height: 1.25;
   font-weight: 800;
-  letter-spacing: 0.2px;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
 }
 
-.slide-desc {
+.hero-desc {
   margin: 0;
-  font-size: 14.5px;
-  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
 .hero-actions {
   display: flex;
   align-items: center;
-  margin-top: 22px;
+  margin-top: 24px;
+  flex-wrap: wrap;
 }
 
 .hero-btn {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 18px;
-  border-radius: 999px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   margin-right: 12px;
-  transition: transform 0.18s ease, background-color 0.2s ease;
+  margin-bottom: 6px;
+  transition: all 0.2s ease;
+}
 
-  &:hover {
-    transform: translateY(-1px);
-  }
+.hero-arrow {
+  margin-left: 8px;
+  transition: transform 0.2s ease;
 }
 
 .hero-btn-primary {
-  background: #ffffff;
-  color: #4f46e5;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
 
   &:hover {
-    background: #eef2ff;
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+
+    .hero-arrow {
+      transform: translateX(3px);
+    }
   }
 }
 
 .hero-btn-ghost {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  color: #ffffff;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
   }
 }
 
-@media (max-width: 640px) {
-  .hero-fallback {
-    height: auto;
-    padding: 28px 22px;
+.hero-visual {
+  width: 340px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.hero-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.svg-surface {
+  fill: var(--bg-surface);
+  stroke: var(--border-color);
+}
+
+.svg-muted {
+  fill: var(--bg-muted);
+}
+
+.svg-line {
+  fill: var(--border-color);
+}
+
+.svg-line-soft {
+  fill: var(--border-subtle);
+}
+
+.svg-accent-box {
+  fill: var(--accent-soft);
+}
+
+@media (max-width: 900px) {
+  .hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px;
   }
 
-  .slide-wrap {
-    height: 220px;
+  .hero-left {
+    padding-right: 0;
   }
 
-  .slide-title {
-    font-size: 21px;
+  .hero-visual {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 20px;
+  }
+
+  .hero-title {
+    font-size: 25px;
   }
 }
 </style>

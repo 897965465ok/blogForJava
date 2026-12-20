@@ -9,21 +9,33 @@
           <h2 class="section-title">最新文章</h2>
           <span v-if="totalCount > 0" class="section-count">共 {{ totalCount }} 篇</span>
         </div>
-        <router-link to="/note" class="section-more">按分类浏览 →</router-link>
+
+        <div class="filter-tabs" role="tablist" aria-label="文章筛选">
+          <button
+            v-for="tab in tabs"
+            :key="tab.key"
+            type="button"
+            :class="['filter-tab', activeTab === tab.key ? 'is-active' : '']"
+            @click="activeTab = tab.key"
+          >
+            {{ tab.label }}
+          </button>
+        </div>
       </div>
 
-      <div v-if="articles.length" class="article-list">
+      <div v-if="filteredArticles.length" class="article-list">
         <Articler
-          v-for="item in articles"
+          v-for="item in filteredArticles"
           :key="item.id || item.uuid"
           :article="item"
         ></Articler>
       </div>
       <div v-else class="empty-card">
-        <p>正在加载文章列表，或暂时还没有发布的文章。</p>
+        <p>{{ articles.length ? '当前筛选下暂无文章，试试切换回「全部」。' : '正在加载文章列表，或暂时还没有发布的文章。' }}</p>
       </div>
 
       <div v-if="totalCount > pageSize" class="pagination-bar">
+        <span class="page-summary">第 {{ currentPage }} 页 / 共 {{ totalPages }} 页</span>
         <el-pagination
           background
           :current-page="currentPage"
@@ -42,6 +54,7 @@
       <div v-if="recommended.length" class="side-panel">
         <div class="side-head">
           <h3 class="side-title">推荐阅读</h3>
+          <span class="side-badge">TOP {{ recommended.length }}</span>
         </div>
         <ReArticle
           v-for="(item, idx) in recommended"
@@ -53,7 +66,7 @@
 
       <div v-if="tags.length" class="side-panel">
         <div class="side-head">
-          <h3 class="side-title">热门标签</h3>
+          <h3 class="side-title">分类标签</h3>
         </div>
         <div class="tag-cloud">
           <router-link
@@ -84,7 +97,13 @@ export default {
   data() {
     return {
       currentPage: 1,
-      pageSize: 10
+      pageSize: 10,
+      activeTab: "all",
+      tabs: [
+        { key: "all", label: "全部" },
+        { key: "hot", label: "热门" },
+        { key: "rec", label: "推荐" }
+      ]
     };
   },
   async created() {
@@ -96,7 +115,7 @@ export default {
         }
       }
     } catch (e) {
-      // 忽略图片壁纸接口异常
+      // 忽略壁纸接口异常
     }
 
     try {
@@ -118,8 +137,28 @@ export default {
       totalCount: state => state.articleTotal || 0,
       tags: state => (state.recommen && state.recommen.tags ? state.recommen.tags : [])
     }),
+    filteredArticles() {
+      if (this.activeTab === "hot") {
+        var hotList = this.articles.filter(function(a) { return String(a.hot) === "1"; });
+        if (hotList.length) return hotList;
+        return this.articles.slice().sort(function(a, b) {
+          return (Number(b.watchNumber) || 0) - (Number(a.watchNumber) || 0);
+        });
+      }
+      if (this.activeTab === "rec") {
+        var recList = this.articles.filter(function(a) { return String(a.rec) === "1"; });
+        if (recList.length) return recList;
+        return this.articles.slice(0, 6);
+      }
+      return this.articles;
+    },
     recommended() {
-      return this.articles.slice(0, 6);
+      return this.articles.slice().sort(function(a, b) {
+        return (Number(b.watchNumber) || 0) - (Number(a.watchNumber) || 0);
+      }).slice(0, 5);
+    },
+    totalPages() {
+      return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
     }
   },
   methods: {
@@ -143,6 +182,7 @@ export default {
     },
     async handlePageChange(page) {
       this.currentPage = page;
+      this.activeTab = "all";
       await this.fetchArticles(page);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -163,7 +203,7 @@ export default {
 }
 
 .content-right {
-  width: 310px;
+  width: 312px;
   flex-shrink: 0;
   position: sticky;
   top: 88px;
@@ -174,6 +214,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   margin: 0 0 16px;
+  flex-wrap: wrap;
 }
 
 .section-title-group {
@@ -185,25 +226,45 @@ export default {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
 
 .section-count {
   margin-left: 10px;
   font-size: 12.5px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
-.section-more {
-  text-decoration: none;
-  font-size: 13.5px;
+.filter-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.filter-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
   font-weight: 500;
-  color: #4f46e5;
-  transition: opacity 0.2s ease;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
   &:hover {
-    opacity: 0.78;
+    color: var(--accent);
+  }
+
+  &.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-weight: 600;
   }
 }
 
@@ -213,41 +274,61 @@ export default {
 }
 
 .empty-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 48px 20px;
   text-align: center;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .pagination-bar {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.page-summary {
+  font-size: 12.5px;
+  color: var(--text-muted);
 }
 
 .side-panel {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 18px 20px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-card);
   margin-bottom: 20px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .side-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
+}
+
+.side-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
 }
 
 .tag-cloud {
@@ -259,17 +340,33 @@ export default {
 .tag-chip {
   text-decoration: none;
   font-size: 12.5px;
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--text-secondary);
+  background: var(--bg-chip);
+  border: 1px solid transparent;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 8px;
   margin: 4px;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #eef2ff;
-    color: #4f46e5;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-soft-text);
   }
+}
+
+::v-deep .el-pagination.is-background .el-pager li:not(.disabled).active {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+::v-deep .el-pagination.is-background .btn-prev,
+::v-deep .el-pagination.is-background .btn-next,
+::v-deep .el-pagination.is-background .el-pager li {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 8px;
 }
 
 @media (max-width: 960px) {
@@ -286,6 +383,16 @@ export default {
   .content-right {
     width: 100%;
     position: static;
+  }
+
+  .pagination-bar {
+    justify-content: center;
+  }
+
+  .page-summary {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
   }
 }
 </style>

@@ -4,29 +4,17 @@
       class="article-card"
       @click="readArticler(article.articlePath, article.id)"
     >
-      <div v-if="coverUrl && !imgFailed" class="cover-box">
-        <el-image
-          :src="coverUrl"
-          fit="cover"
-          lazy
-          class="cover-img"
-          @error="imgFailed = true"
-        ></el-image>
-      </div>
-
       <div class="card-body">
         <div class="card-main">
-          <div class="card-head">
+          <div class="card-meta-top">
             <span v-if="displayTag" class="tag-pill">{{ displayTag }}</span>
-            <h3 class="card-title" :title="displayTitle">{{ displayTitle }}</h3>
+            <span class="meta-date">{{ formatTime }}</span>
           </div>
+          <h3 class="card-title" :title="displayTitle">{{ displayTitle }}</h3>
           <p v-if="excerpt" class="card-excerpt">{{ excerpt }}</p>
         </div>
 
         <div class="card-footer">
-          <div class="meta-left">
-            <span class="meta-item iconfont icon-shijian">{{ formatTime }}</span>
-          </div>
           <div class="meta-right">
             <span class="meta-item iconfont icon-yuedu">{{ viewCount }}</span>
             <span
@@ -35,6 +23,16 @@
             >{{ likeCount }}</span>
           </div>
         </div>
+      </div>
+
+      <div v-if="coverUrl && !imgFailed" class="cover-box">
+        <el-image
+          :src="coverUrl"
+          fit="cover"
+          lazy
+          class="cover-img"
+          @error="imgFailed = true"
+        ></el-image>
       </div>
     </article>
   </div>
@@ -155,79 +153,69 @@ export default {
 
 .article-card {
   width: 100%;
-  min-height: 112px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
-  overflow: hidden;
+  padding: 20px 22px;
   cursor: pointer;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-    border-color: #c7d2fe;
+    box-shadow: var(--shadow-hover);
+    border-color: var(--accent);
 
     .cover-img {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
     .card-title {
-      color: #4f46e5;
+      color: var(--accent);
     }
   }
-}
-
-.cover-box {
-  width: 186px;
-  flex-shrink: 0;
-  overflow: hidden;
-  background: #f1f5f9;
-}
-
-.cover-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  transition: transform 0.35s ease;
 }
 
 .card-body {
   flex: 1;
   min-width: 0;
-  padding: 16px 20px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-.card-head {
+.card-meta-top {
   display: flex;
   align-items: center;
-  margin-bottom: 6px;
-  min-width: 0;
+  margin-bottom: 8px;
 }
 
 .tag-pill {
   flex-shrink: 0;
   margin-right: 10px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: var(--accent-soft-text);
+  background: var(--accent-soft);
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: 6px;
+}
+
+.meta-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .card-title {
-  margin: 0;
-  font-size: 17px;
+  margin: 0 0 8px;
+  font-size: 17.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,8 +226,8 @@ export default {
 .card-excerpt {
   margin: 0 0 12px;
   font-size: 13.5px;
-  color: #64748b;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  line-height: 1.65;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -249,11 +237,8 @@ export default {
 .card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   font-size: 12.5px;
-  color: #94a3b8;
-  padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
+  color: var(--text-muted);
 }
 
 .meta-right {
@@ -267,13 +252,13 @@ export default {
   font-size: 12.5px;
 
   &:before {
-    margin-right: 4px;
+    margin-right: 5px;
     font-size: 13px;
   }
 }
 
 .like-btn {
-  margin-left: 14px;
+  margin-left: 16px;
   transition: color 0.2s ease;
 
   &:hover {
@@ -281,14 +266,36 @@ export default {
   }
 }
 
+.cover-box {
+  width: 172px;
+  height: 112px;
+  margin-left: 20px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
 @media (max-width: 640px) {
   .article-card {
     flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
   }
 
   .cover-box {
     width: 100%;
     height: 150px;
+    margin-left: 0;
+    margin-top: 12px;
   }
 }
 </style>

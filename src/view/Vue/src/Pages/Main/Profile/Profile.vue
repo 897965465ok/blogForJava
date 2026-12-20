@@ -1,38 +1,36 @@
 <template>
   <div class="profile-card">
-    <div class="profile-banner"></div>
-    <div class="profile-body">
-      <div class="avatar-wrap">
-        <img class="avatar-img" src="../../../assets/jerry.png" alt="avatar" />
+    <div class="profile-top">
+      <img class="avatar-img" src="../../../assets/jerry.png" alt="Jiang" />
+      <div class="profile-meta">
+        <h3 class="profile-name">Jiang</h3>
+        <p class="profile-bio">全栈开发工程师 / 热爱简洁代码与技术写作</p>
       </div>
-      <h3 class="profile-name">#Jiang</h3>
-      <p class="profile-bio">热爱前端、Java 与一切简洁优雅的事物</p>
+    </div>
 
-      <div class="profile-stats">
-        <div class="stat-item">
-          <span class="stat-num">{{ articleCount }}</span>
-          <span class="stat-label">文章</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-num">{{ tagCount }}</span>
-          <span class="stat-label">标签</span>
-        </div>
+    <div class="profile-stats">
+      <div class="stat-tile">
+        <span class="stat-num">{{ articleCount }}</span>
+        <span class="stat-label">篇文章</span>
       </div>
+      <div class="stat-tile">
+        <span class="stat-num">{{ tagCount }}</span>
+        <span class="stat-label">个分类</span>
+      </div>
+    </div>
 
-      <div class="social-row">
-        <a
-          v-for="(item, index) in icon"
-          :key="index"
-          :href="item.link"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="social-btn"
-        >
-          <i :class="item.icon" class="iconfont"></i>
-          <span>{{ item.title }}</span>
-        </a>
-      </div>
+    <div class="social-row">
+      <a
+        v-for="(item, index) in icon"
+        :key="index"
+        :href="item.link"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-btn"
+      >
+        <i :class="item.icon" class="iconfont"></i>
+        <span>{{ item.title }}</span>
+      </a>
     </div>
   </div>
 </template>
@@ -68,65 +66,62 @@ export default {
 @import "../../../assets/icon/iconfont.css";
 
 .profile-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
   margin-bottom: 20px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.profile-banner {
-  height: 76px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
-}
-
-.profile-body {
-  padding: 0 18px 18px;
-  text-align: center;
-}
-
-.avatar-wrap {
-  margin-top: -42px;
-  margin-bottom: 8px;
+.profile-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
 }
 
 .avatar-img {
-  display: inline-block;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   object-fit: cover;
-  border: 4px solid #ffffff;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--border-color);
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+
+.profile-meta {
+  min-width: 0;
 }
 
 .profile-name {
   margin: 0 0 4px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .profile-bio {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 12.5px;
-  color: #64748b;
-  line-height: 1.45;
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
 .profile-stats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 0;
-  margin-bottom: 12px;
-  background: #f8fafc;
-  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+  margin-bottom: 14px;
 }
 
-.stat-item {
-  flex: 1;
+.stat-tile {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
   display: flex;
   flex-direction: column;
 }
@@ -134,49 +129,45 @@ export default {
 .stat-num {
   font-size: 20px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
+  line-height: 1.2;
 }
 
 .stat-label {
-  font-size: 12px;
-  color: #94a3b8;
-  margin-top: 2px;
-}
-
-.stat-divider {
-  width: 1px;
-  height: 28px;
-  background: #e2e8f0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
 }
 
 .social-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
 }
 
 .social-btn {
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
-  margin: 0 4px;
+  height: 36px;
   border-radius: 10px;
-  background: #f1f5f9;
-  color: #334155;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   transition: all 0.2s ease;
 
   i {
-    font-size: 18px;
+    font-size: 16px;
     margin-right: 6px;
   }
 
   &:hover {
-    background: #eef2ff;
-    color: #4f46e5;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
   }
 }
 </style>

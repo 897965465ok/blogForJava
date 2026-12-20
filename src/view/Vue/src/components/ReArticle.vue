@@ -6,7 +6,10 @@
     <span :class="['re-rank', rank && rank <= 3 ? 're-rank-top' : '']">
       {{ rank || "·" }}
     </span>
-    <span class="re-title" :title="displayTitle">{{ displayTitle }}</span>
+    <div class="re-content">
+      <span class="re-title" :title="displayTitle">{{ displayTitle }}</span>
+      <span class="re-views">{{ viewCount }} 次阅读</span>
+    </div>
   </div>
 </template>
 
@@ -18,6 +21,9 @@ export default {
     displayTitle() {
       var name = (this.article && this.article.name) || "未命名文章";
       return String(name).replace(/\.md$/i, "");
+    },
+    viewCount() {
+      return (this.article && this.article.watchNumber) || 0;
     }
   },
   methods: {
@@ -31,22 +37,22 @@ export default {
 <style lang="scss" scoped>
 .re-item {
   display: flex;
-  align-items: center;
-  padding: 10px 8px;
+  align-items: flex-start;
+  padding: 10px 6px;
   border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease;
 
   &:hover {
-    background: #f8fafc;
+    background: var(--bg-muted);
 
     .re-title {
-      color: #4f46e5;
+      color: var(--accent);
     }
   }
 
   &:not(:last-child) {
-    border-bottom: 1px dashed #f1f5f9;
+    border-bottom: 1px dashed var(--border-subtle);
   }
 }
 
@@ -54,30 +60,43 @@ export default {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #64748b;
-  font-size: 12px;
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  font-size: 11.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-right: 10px;
+  margin-top: 2px;
   flex-shrink: 0;
 }
 
 .re-rank-top {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  background: var(--accent);
   color: #ffffff;
 }
 
-.re-title {
+.re-content {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.re-title {
   font-size: 13.5px;
-  color: #334155;
+  font-weight: 500;
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 0.18s ease;
+}
+
+.re-views {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 </style>
