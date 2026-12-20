@@ -32,10 +32,10 @@ public class Article implements Serializable {
     private String tag;
     @TableField(value = "article_path")
     private String articlePath;
-    @TableField(value = "whatch_number")
-    private Integer whatchNumber;
-    @TableField(value = "`like`")
-    private Integer like;
+    @TableField(value = "watch_number")
+    private Integer watchNumber;
+    @TableField(value = "like_count")
+    private Integer likeCount;
     @TableField(value = "cover")
     private String cover;
     @TableField(value = "content")

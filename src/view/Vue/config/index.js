@@ -11,7 +11,7 @@ module.exports = {
     assetsPublicPath: '/',
     proxyTable: {
       '/v1': {
-        target: 'http://localhost:3800',  //目标接口域名
+        target: 'http://localhost:8888',  //目标接口域名
         changeOrigin: true,  //是否跨域
         // secure: true, // 如果是 https ,需要开启这个选项
         pathRewrite: {

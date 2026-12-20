@@ -5,22 +5,10 @@ const api = axios.create({
 });
 
 // 环境的切换
-switch (process.env.NODE_ENV) {
-  case "development": {
-    api.defaults.baseURL = "http://localhost:8888";
-    break;
-  }
-  case "debug": {
-    api.defaults.baseURL = "http://146.56.206.160:8888";
-    break;
-  }
-  case "production": {
-    api.defaults.baseURL = "http://146.56.206.160:8888";
-    break;
-  }
-  default: {
-    api.defaults.baseURL = "http://localhost:8888";
-  }
+if (process.env.NODE_ENV === "development") {
+  api.defaults.baseURL = "http://localhost:8888";
+} else {
+  api.defaults.baseURL = window.location.origin;
 }
 
 api.interceptors.response.use(
@@ -47,7 +35,7 @@ api.interceptors.response.use(
     }
   },
   error => {
-    return new Promise.reject(error);
+    return Promise.reject(error);
   }
 );
 

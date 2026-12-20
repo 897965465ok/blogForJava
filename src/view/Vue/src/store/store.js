@@ -5,6 +5,7 @@ Vue.use(Vuex)
 const store = new Vuex.Store({
   state: {
     articlers: [],
+    articleTotal: 0,
     pictures: [],
     tags: [],
     similar: [],
@@ -29,6 +30,9 @@ const store = new Vuex.Store({
     CHANGE_ALL(state, articlers) {
       state.articlers = articlers
     },
+    SET_ARTICLE_TOTAL(state, total) {
+      state.articleTotal = total
+    },
     GET_PICTURES(state, result) {
       state.pictures = result.data.hits.map(url => url.largeImageURL)
     },
@@ -48,6 +52,9 @@ const store = new Vuex.Store({
   actions: {
     async changeAll(context, data) {
       context.commit("CHANGE_ALL", data)
+    },
+    async setArticleTotal(context, total) {
+      context.commit("SET_ARTICLE_TOTAL", total)
     },
     async getPictures(context, result) {
       context.commit("GET_PICTURES", result)

@@ -13,8 +13,8 @@
     <result column="name" jdbcType="VARCHAR" property="name" />
     <result column="tag" jdbcType="VARCHAR" property="tag" />
     <result column="article_path" jdbcType="VARCHAR" property="articlePath" />
-    <result column="whatch_number" jdbcType="INTEGER" property="whatchNumber" />
-    <result column="like" jdbcType="INTEGER" property="like" />
+    <result column="watch_number" jdbcType="INTEGER" property="watchNumber" />
+    <result column="like_count" jdbcType="INTEGER" property="likeCount" />
     <result column="cover" jdbcType="LONGVARCHAR" property="cover" />
     <result column="content" jdbcType="LONGVARCHAR" property="content" />
     <result column="hot" jdbcType="BIGINT" property="hot" />
@@ -25,7 +25,7 @@
   <sql id="Base_Column_List">
     <!--@mbg.generated-->
     id, created_at, updated_at, deleted_at, picture, paragraph, `name`, tag, article_path, 
-    whatch_number, `like`, cover, content, hot, rec, comments_count, side_article
+    watch_number, like_count, cover, content, hot, rec, comments_count, side_article
   </sql>
   <select id="queryArticlesByTags" parameterType="java.lang.String" resultMap="com.jiang.blog.model.dao.ArticleMapper.BaseResultMap">
     select
@@ -41,13 +41,13 @@
 
   <update id="incrementLike" parameterType="java.lang.Long">
     update article
-    set `like` = coalesce(`like`, 0) + 1
+    set like_count = coalesce(like_count, 0) + 1
     where id = #{id,jdbcType=BIGINT}
   </update>
 
   <update id="incrementWatchNumber" parameterType="java.lang.Long">
     update article
-    set whatch_number = coalesce(whatch_number, 0) + 1
+    set watch_number = coalesce(watch_number, 0) + 1
     where id = #{id,jdbcType=BIGINT}
   </update>
 </mapper>

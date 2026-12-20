@@ -51,13 +51,13 @@ public class ArticleTableHeader implements Serializable {
      * 查看次数
      */
 
-    private String whatchNumber = "查看次数";
+    private String watchNumber = "查看次数";
 
     /**
      * 喜欢
      */
 
-    private String like = "赞";
+    private String likeCount = "赞";
 
     /**
      * 封面

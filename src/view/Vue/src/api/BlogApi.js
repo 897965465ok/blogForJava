@@ -21,9 +21,10 @@ export const getComments = async articleId => {
   }
 };
 export const getArticle = async (offset, limit) => {
-  return await this.$api.get("v1/queryManyArticle", {
+  let {data} = await api.get("v1/queryManyArticle", {
     params: {offset: offset, limit: limit}
-  }).data.result;
+  });
+  return data.result;
 };
 export const comment = async (articleId, content, replyArticle, userName) => {
   console.log(articleId, content, replyArticle, userName);
@@ -104,10 +105,10 @@ export const readArticler = async uuid => {
     }
   });
 };
-export const like = async uuid => {
-  return await api.get("/v1/like", {
+export const like = async articleId => {
+  return await api.get("/v1/favor", {
     params: {
-      uuid
+      articleId
     }
   });
 };

@@ -22,8 +22,8 @@ public class ArticleAndFileVO {
   private String picture;
   @Nullable
   private String cover;
-  private Integer whatchNumber = 0;
-  private Integer like = 0;
+  private Integer watchNumber = 0;
+  private Integer likeCount = 0;
   private Long rec = 0L;
   public MultipartFile file;
 }

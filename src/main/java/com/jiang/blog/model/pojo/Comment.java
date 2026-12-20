@@ -46,8 +46,8 @@ public class Comment implements Serializable {
     @TableField(value = "reply_id")
     private Long replyId;
 
-    @TableField(value = "`to`")
-    private String to;
+    @TableField(value = "reply_to")
+    private String replyTo;
 
     private static final long serialVersionUID = 1L;
 }

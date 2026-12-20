@@ -51,18 +51,29 @@ public class BlogMvcConfig implements WebMvcConfigurer {
                 "/error"
         };
 
+        // 注册 Sa-Token 登录拦截器（精确按 HTTP 方法放行前台博客只读浏览接口，避免放行同路径的 POST /v1/tags）
         registry
-                .addInterceptor(new SaInterceptor(handler -> StpUtil.checkLogin()))
+                .addInterceptor(new SaInterceptor(handler -> {
+                    SaRouter.match(SaHttpMethod.GET)
+                            .match(
+                                    "/v1/queryManyArticle",
+                                    "/v1/queryOneArticle",
+                                    "/v1/tags",
+                                    "/v1/query",
+                                    "/v1/wallhaven",
+                                    "/v1/watchnumber",
+                                    "/v1/favor")
+                            .stop();
+                    StpUtil.checkLogin();
+                }))
                 .addPathPatterns("/**")
                 .excludePathPatterns(excludePatterns);
 
         // 注册 Sa-Token 权限拦截器
         registry.addInterceptor(new SaInterceptor(handle -> {
-            // 文章拦截
-            SaRouter.match(SaHttpMethod.GET).match("/v1/queryManyArticle").check(r -> StpUtil.checkPermission("article:query"));
+            // 文章拦截（列表与详情 GET 公开浏览，写操作与表头仍需权限）
             SaRouter.match(SaHttpMethod.DELETE).match("/v1/deleteArticle").check(r -> StpUtil.checkPermission("article:delete"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/deleteManyArticle").check(r -> StpUtil.checkPermission("article:delete"));
-            SaRouter.match(SaHttpMethod.GET).match("/v1/queryOneArticle").check(r -> StpUtil.checkPermission("article:query"));
             SaRouter.match(SaHttpMethod.GET).match("/v1/queryArticleTableHeader").check(r -> StpUtil.checkPermission("article:query"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/addOneArticle").check(r -> StpUtil.checkPermission("article:plus"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/batchAddArticles").check(r -> StpUtil.checkPermission("article:plus"));
@@ -88,10 +99,8 @@ public class BlogMvcConfig implements WebMvcConfigurer {
             SaRouter.match(SaHttpMethod.POST).match("/v1/getAllRoles").check(r -> StpUtil.checkPermission("role:query"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/getPermsByRoleId").check(r -> StpUtil.checkPermission("role:query"));
 
-            // 标签拦截
-            SaRouter.match(SaHttpMethod.GET).match("/v1/tags").check(r -> StpUtil.checkPermission("tags:query"));
+            // 标签拦截（GET /v1/tags 与 GET /v1/query 公开浏览，写操作与表头仍需权限）
             SaRouter.match(SaHttpMethod.POST).match("/v1/tags").check(r -> StpUtil.checkPermission("tags:plus"));
-            SaRouter.match(SaHttpMethod.GET).match("/v1/query").check(r -> StpUtil.checkPermission("tags:query"));
             SaRouter.match(SaHttpMethod.GET).match("/v1/queryTagsTableHeader").check(r -> StpUtil.checkPermission("tags:query"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/deleteTags").check(r -> StpUtil.checkPermission("tags:delete"));
             SaRouter.match(SaHttpMethod.POST).match("/v1/updateTags").check(r -> StpUtil.checkPermission("tags:edit"));

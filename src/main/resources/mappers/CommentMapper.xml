@@ -14,11 +14,11 @@
     <result column="content" jdbcType="LONGVARCHAR" property="content" />
     <result column="is_reply" jdbcType="TINYINT" property="isReply" />
     <result column="reply_id" jdbcType="BIGINT" property="replyId" />
-    <result column="to" jdbcType="LONGVARCHAR" property="to" />
+    <result column="reply_to" jdbcType="LONGVARCHAR" property="replyTo" />
   </resultMap>
   <sql id="Base_Column_List">
     <!--@mbg.generated-->
     id, created_at, updated_at, deleted_at, user_id, article_id, manager_id, content, 
-    is_reply, reply_id, `to`
+    is_reply, reply_id, reply_to
   </sql>
 </mapper>

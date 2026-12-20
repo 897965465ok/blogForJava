@@ -136,8 +136,8 @@ async function fetchStats(isRefresh = false) {
       const list = Array.isArray(res?.list) ? res.list : []
       state.articleCount = res?.total ?? list.length
       state.recentArticles = list
-      state.viewCount = list.reduce((sum: number, a: any) => sum + (Number(a.whatchNumber) || 0), 0)
-      state.likeCount = list.reduce((sum: number, a: any) => sum + (Number(a.like) || 0), 0)
+      state.viewCount = list.reduce((sum: number, a: any) => sum + (Number(a.watchNumber) || 0), 0)
+      state.likeCount = list.reduce((sum: number, a: any) => sum + (Number(a.likeCount) || 0), 0)
       const counts = new Map<string, number>()
       for (const a of list) {
         const t = (a.tag || '未分类').trim() || '未分类'
@@ -311,11 +311,11 @@ onMounted(() => {
             <div class="article-metrics">
               <span class="metric" title="阅读量">
                 <el-icon :size="14"><View /></el-icon>
-                {{ item.whatchNumber || 0 }}
+                {{ item.watchNumber || 0 }}
               </span>
               <span class="metric" title="点赞数">
                 <el-icon :size="14"><Star /></el-icon>
-                {{ item.like || 0 }}
+                {{ item.likeCount || 0 }}
               </span>
             </div>
           </div>

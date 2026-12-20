@@ -1,64 +1,83 @@
 <template>
-  <el-row class="card-item" @click.native="readArticler(article.articlePath, article.id)">
-    <el-col class="card-left">
-      <el-row class="title">
-        <h4>{{ article.name.replace(".md", "") }}</h4>
-      </el-row>
-      <el-row class="footer">
-        <!-- <span>{{ article.CreatedAt }}</span> -->
-        <!-- <span> 浏览: {{ article.whatch_number }}</span> -->
-      </el-row>
-    </el-col>
-  </el-row>
+  <div
+    class="re-item"
+    @click="readArticler(article.articlePath, article.id || article.uuid)"
+  >
+    <span :class="['re-rank', rank && rank <= 3 ? 're-rank-top' : '']">
+      {{ rank || "·" }}
+    </span>
+    <span class="re-title" :title="displayTitle">{{ displayTitle }}</span>
+  </div>
 </template>
+
 <script>
 export default {
-  props: ["article"],
   name: "ReArticle",
+  props: ["article", "rank"],
+  computed: {
+    displayTitle() {
+      var name = (this.article && this.article.name) || "未命名文章";
+      return String(name).replace(/\.md$/i, "");
+    }
+  },
   methods: {
-    readArticler(articlerPath, uuid) {
-      this.$router.push({path: "markdown", query: {articlerPath, uuid}});
+    readArticler(articlerPath, id) {
+      this.$router.push({ path: "markdown", query: { articlerPath, id } });
     }
   }
 };
 </script>
 
 <style lang="scss" scoped>
-.card-item {
+.re-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 10px;
   cursor: pointer;
-  height: 40px;
-  box-sizing: border-box;
-  background-color: #fff;
-  border: none;
-  border-bottom: solid 1px #999;
+  transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    color: #52a8ff;
-    background: #f4f5f5;
-  }
+    background: #f8fafc;
 
-  .card-left {
-    height: 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-
-    .paragraph,
-    .footer {
-      color: #999;
+    .re-title {
+      color: #4f46e5;
     }
   }
 
-  .card-right {
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    img {
-      height: 90%;
-      width: 90%;
-    }
+  &:not(:last-child) {
+    border-bottom: 1px dashed #f1f5f9;
   }
+}
+
+.re-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.re-rank-top {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+}
+
+.re-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: #334155;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.18s ease;
 }
 </style>

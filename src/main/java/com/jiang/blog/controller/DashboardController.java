@@ -41,7 +41,7 @@ public class DashboardController {
     public ApiRestResponse<DashboardStatsVO> getDashboardStats() {
         // 仅查询统计所需轻量列，避免加载文章正文 content
         QueryWrapper<Article> statsQuery = new QueryWrapper<>();
-        statsQuery.select("id", "name", "tag", "whatch_number", "`like`", "created_at")
+        statsQuery.select("id", "name", "tag", "watch_number", "like_count", "created_at")
                 .orderByDesc("id");
         List<Article> articles = articleMapper.selectList(statsQuery);
 
@@ -56,8 +56,8 @@ public class DashboardController {
         }
 
         for (Article article : articles) {
-            totalViews += article.getWhatchNumber() != null ? article.getWhatchNumber() : 0L;
-            totalLikes += article.getLike() != null ? article.getLike() : 0L;
+            totalViews += article.getWatchNumber() != null ? article.getWatchNumber() : 0L;
+            totalLikes += article.getLikeCount() != null ? article.getLikeCount() : 0L;
 
             String tagName = (article.getTag() != null && !article.getTag().trim().isEmpty())
                     ? article.getTag().trim()

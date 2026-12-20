@@ -33,8 +33,8 @@ const articleForm = reactive({
   paragraph: '',
   picture: '',
   cover: '',
-  whatchNumber: 0,
-  like: 0,
+  watchNumber: 0,
+  likeCount: 0,
   hot: '0',
   rec: '0',
   sideArticle: '0',
@@ -145,8 +145,8 @@ async function creatArticle() {
   form.append("paragraph", articleForm.paragraph);
   form.append("picture", articleForm.picture);
   form.append("cover", articleForm.cover);
-  form.append("whatchNumber", String(articleForm.whatchNumber || 0));
-  form.append("like", String(articleForm.like || 0));
+  form.append("watchNumber", String(articleForm.watchNumber || 0));
+  form.append("likeCount", String(articleForm.likeCount || 0));
   form.append("hot", articleForm.hot);
   form.append("rec", articleForm.rec);
   form.append("sideArticle", articleForm.sideArticle);
@@ -410,8 +410,8 @@ const props = {
                 <div class="el-upload__text"><em>拖入文件 点击上传</em></div>
               </el-upload>
             </el-form-item>
-            <el-form-item label="查看次数"><el-input-number v-model="articleForm.whatchNumber" :min="0" style="width:100%"/></el-form-item>
-            <el-form-item label="赞"><el-input-number v-model="articleForm.like" :min="0" style="width:100%"/></el-form-item>
+            <el-form-item label="查看次数"><el-input-number v-model="articleForm.watchNumber" :min="0" style="width:100%"/></el-form-item>
+            <el-form-item label="赞"><el-input-number v-model="articleForm.likeCount" :min="0" style="width:100%"/></el-form-item>
             <el-form-item label="热门"><el-switch v-model="articleForm.hot" active-value="1" inactive-value="0"/></el-form-item>
             <el-form-item label="推荐"><el-switch v-model="articleForm.rec" active-value="1" inactive-value="0"/></el-form-item>
             <el-form-item label="侧边栏"><el-switch v-model="articleForm.sideArticle" active-value="1" inactive-value="0"/></el-form-item>
