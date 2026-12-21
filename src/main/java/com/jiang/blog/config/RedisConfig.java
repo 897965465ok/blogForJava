@@ -7,28 +7,23 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 
+// Redis 序列化配置
 @Configuration
 public class RedisConfig {
 
     @Bean
-    @Autowired(required = false)//降级注入的检测级别
+    @Autowired(required = false) // 降低注入检测级别，避免无 Redis 环境下启动报错
     public RedisTemplate<Object, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
-
-//        //添加白名单 不然会报错！！！！！-------------
-//        ParserConfig.getGlobalInstance().addAccept("org.springframework.security.core.authority.");
-//        TypeUtils.addMapping("org.springframework.security.core.authority.SimpleGrantedAuthority",
-//                SimpleGrantedAuthority.class);
-        //--------------------
         RedisTemplate<Object, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
 
         FastJsonRedisSerializer serializer = new FastJsonRedisSerializer(Object.class);
 
-        // 使用StringRedisSerializer来序列化和反序列化redis的key值
+        // key 使用 StringRedisSerializer，value 使用 FastJson 序列化
         template.setKeySerializer(new StringRedisSerializer());
         template.setValueSerializer(serializer);
 
-        // Hash的key也采用StringRedisSerializer的序列化方式
+        // Hash 的 key/value 采用相同序列化策略
         template.setHashKeySerializer(new StringRedisSerializer());
         template.setHashValueSerializer(serializer);
 

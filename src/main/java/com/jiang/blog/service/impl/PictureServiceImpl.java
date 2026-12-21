@@ -11,14 +11,15 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+// 图片服务实现
 @Service
-public class PictureServiceImpl  extends ServiceImpl<PictureUrlMapper,PictureUrl>  implements PictureService {
+public class PictureServiceImpl extends ServiceImpl<PictureUrlMapper, PictureUrl> implements PictureService {
     @Autowired
     PictureUrlMapper pictureUrlMapper;
 
+    // 分页查询图片列表（按 id 倒序）
     @Override
     public PageInfo queryManyPicture(Integer offset, Integer limit) {
-        // DESC表示降序
         PageHelper.startPage(offset, limit, "id DESC");
         List<PictureUrl> pictureUrlList = pictureUrlMapper.queryManyPicture(offset, limit);
         PageInfo pageinfo = new PageInfo<>(pictureUrlList);

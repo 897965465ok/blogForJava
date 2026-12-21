@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+// 用户服务实现
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
     @Autowired
@@ -46,6 +47,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     RedisCache redisCache;
 
 
+    // 查询用户拥有的角色列表
     @Override
     @Cacheable(value = "queryRolesByUserId")
     public List<Role> queryRolesByUserId(User user) {
@@ -53,33 +55,30 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     }
 
+    // 查询用户权限关联的角色列表
     @Override
     @Cacheable(value = "queryPermissionByUserId")
     public List<Role> queryPermissionByUserId(User user) {
-        // 获取所有角色
-        // 通过所有角色 查询菜单ID
-        // 在拿到菜单
         List<Role> roles = userMapper.queryRolesByUserId(user.getUserId());
         return roles;
     }
 
-
+    // 获取用户动态表头
     @Override
     @Cacheable(value = "queryUserTableHeader")
     public UserTableHeader queryUserTableHeader() {
         return new UserTableHeader();
     }
 
-
+    // 分页查询用户列表
     @Override
     public PageInfo queryManyUser(Integer offset, Integer limit) {
-        // DESC表示降序
         PageHelper.startPage(offset, limit);
         List<User> userList = userMapper.queryManyUser();
         return new PageInfo<>(userList);
     }
 
-
+    // 批量删除用户及对应用户-角色关系
     @Override
     @Transactional
     public int deleteManyUser(ArrayList<Long> ids) {
@@ -93,6 +92,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
 
+    // 更新用户信息（传入新密码时自动加密，留空则不修改原密码）
     @Override
     public int userUpdate(User user) {
         if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
@@ -103,6 +103,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return userMapper.updateById(user);
     }
 
+    // 注册新用户并绑定角色
     @Override
     @Transactional
     public Long register(UserAndRolesIdVO userAndRolesIdVO) {
@@ -130,6 +131,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
 
+    // 用户登录校验，成功则返回 Token 及角色权限信息
     @Override
     public Map<String, Object> userLogin(String account, String password) {
         User user = userMapper.selectByUserName(account);
@@ -141,14 +143,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             userInfo.put("permissions", permissions);
             userInfo.put("roles", roles);
             userInfo.put("user", user);
-            // 第2步，获取 Token  相关参数
             return userInfo;
         }
         return null;
 
     }
 
-
+    // 用户退出登录
     @Override
     public SaTokenInfo userLogout() {
         if (StpUtil.isLogin()) {
@@ -161,29 +162,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
 
+    // 根据账号查询用户
     @Override
     public User selectByUserName(String account) {
         User user = userMapper.selectByUserName(account);
         if (!Objects.isNull(user)) {
             return user;
-            //5系统用户相关所有信息放入redis
-            // redisCache.setCacheObject("login");
         }
         return null;
 
     }
 
-
-
-
-/*    public  void logout() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        LoginUser loginUser = (LoginUser) authentication.getPrincipal();
-        Long userid = loginUser.getUser().getUserId();
-        redisCache.deleteObject("login:"+userid);
-    }*/
-
-
+    // 获取当前登录用户的详情、角色与权限列表
     @Override
     public UserInfoVO getInfo() {
         UserInfoVO info = new UserInfoVO();

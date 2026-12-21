@@ -15,12 +15,14 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+// 标签服务实现
 @Service
-public class TagsServiceImpl  extends ServiceImpl<TagsMapper, Tags> implements TagsService {
+public class TagsServiceImpl extends ServiceImpl<TagsMapper, Tags> implements TagsService {
 
     @Autowired
     TagsMapper tagsMapper;
 
+    // 查询全部标签（带缓存）
     @Override
     @Cacheable(value = "queryByTags")
     public List<Tags> queryByTags() {
@@ -29,6 +31,7 @@ public class TagsServiceImpl  extends ServiceImpl<TagsMapper, Tags> implements T
         return tagsList;
     }
 
+    // 新增标签（已存在则返回 0，同时清空缓存）
     @Override
     @CacheEvict(value = "queryByTags", allEntries = true)
     public int creatByTags(String articleTag) {
@@ -44,12 +47,14 @@ public class TagsServiceImpl  extends ServiceImpl<TagsMapper, Tags> implements T
         }
     }
 
+    // 批量删除标签
     @Override
     @CacheEvict(value = "queryByTags", allEntries = true)
     public boolean deleteTags(ArrayList<Long> id) {
         return this.removeByIds(id);
     }
 
+    // 修改标签名称
     @Override
     @CacheEvict(value = "queryByTags", allEntries = true)
     public Long updateTags(Long id, String content) {
@@ -61,6 +66,7 @@ public class TagsServiceImpl  extends ServiceImpl<TagsMapper, Tags> implements T
             return (long) tagsMapper.updateById(tags);
         }
     }
+    // 获取标签动态表头
     @Override
     @Cacheable(value = "TagsTableHeader")
     public TagsTableHeader queryTagsTableHeader() {

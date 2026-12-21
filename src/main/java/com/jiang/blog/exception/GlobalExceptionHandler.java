@@ -16,59 +16,54 @@ import javax.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
-  统一处理异常 主要作用于处理 系统异常 将 系统异常 转成api的输出
- */
-// 拦截异常的
-// @ControllerAdvice
+// 全局异常处理，统一将系统异常/业务异常转为 ApiRestResponse 返回
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-    // private final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-    //    @ExceptionHandler 表示处理那种类型的异常
 
+    // 兜底处理未捕获的系统异常
     @ExceptionHandler(Exception.class)
     public Object handleException(Exception e) {
         log.error("Default Exception:", e);
         return ApiRestResponse.error(BlogExceptionEnum.SYSTEM_ERROR);
     }
 
+    // 处理自定义业务异常
     @ExceptionHandler(BlogException.class)
     public Object handleMallException(BlogException e) {
         log.error("BlogException Exception:", e);
         return ApiRestResponse.error(e.getCode(), e.getMessage());
     }
 
+    // 处理无权限异常
     @ExceptionHandler(NotPermissionException.class)
     public Object handleNotPermissionException(NotPermissionException e) {
         log.warn("NotPermissionException: {}", e.getMessage());
         return ApiRestResponse.error(e.getCode(), e.getMessage());
     }
 
-    // MethodArgumentNotValidException处理Controller抛出的校验异常
+    // 处理 @RequestBody 参数校验失败异常
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ApiRestResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         log.warn("MethodArgumentNotValidException: {}", e.getMessage());
         return handleBindingResult(e.getBindingResult());
     }
 
+    // 处理单参数校验失败异常
     @ExceptionHandler(ConstraintViolationException.class)
     public ApiRestResponse handleConstraintViolationException(ConstraintViolationException e) {
         log.warn("ConstraintViolationException: {}", e.getMessage());
         return ApiRestResponse.error(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), e.getMessage());
     }
 
-    // 全局异常拦截（拦截项目中的NotLoginException异常）
+    // 处理 Sa-Token 未登录异常
     @ExceptionHandler(NotLoginException.class)
     public ApiRestResponse handlerNotLoginException(NotLoginException e) {
-        // 返回给前端
-        // e.printStackTrace();
         return ApiRestResponse.error(e.getCode(), e.getMessage());
     }
 
-
+    // 提取校验错误信息列表
     private ApiRestResponse handleBindingResult(BindingResult result) {
-        // 把异常处理为对外暴露的提示
         List<String> list = new ArrayList<>();
         if (result.hasErrors()) {
             List<ObjectError> allErrors = result.getAllErrors();

@@ -29,6 +29,6 @@ public class UserTableHeader implements Serializable {
     private String avatar = "头像";
     // 状态
     private String status = "状态";
-    // 创建世间
+    // 创建时间
     private String createTime = "创建时间";
 }

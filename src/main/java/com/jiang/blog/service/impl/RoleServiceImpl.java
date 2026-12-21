@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-//Iserver配置
+// 角色服务实现
 @Service
 public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements RoleService {
 
@@ -41,8 +41,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     @Autowired
     UserRoleMapper userRoleMapper;
 
+    // 查询角色绑定的菜单权限列表（编辑角色回显用）
     @Override
-    @Cacheable(value = "getPermsByRoleId") // 修改时用这个
+    @Cacheable(value = "getPermsByRoleId")
     public List getPermsByRoleId(Role role) {
         LambdaQueryWrapper<RoleMenu> query = new LambdaQueryWrapper();
         query.eq(RoleMenu::getRoleId, role.getRoleId());
@@ -58,9 +59,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
 
+    // 分页查询角色列表
     @Override
     public PageInfo queryManyRole(Integer offset, Integer limit) {
-        // DESC表示降序
         PageHelper.startPage(offset, limit);
 
         QueryWrapper<Role> query = new QueryWrapper();
@@ -73,12 +74,14 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
 
+    // 获取角色动态表头
     @Override
     @Cacheable(value = "queryRoleTableHeader")
     public RoleTableHeader queryRoleTableHeader() {
         return new RoleTableHeader();
     }
 
+    // 新增角色并绑定菜单权限
     @Override
     @Transactional
     @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)
@@ -99,6 +102,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         }
     }
 
+    // 修改角色并重置其菜单权限关联
     @Override
     @Transactional
     @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)
@@ -123,6 +127,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
 
+    // 批量删除角色及其关联的角色-菜单、用户-角色记录
     @Override
     @Transactional
     @CacheEvict(value = {"getPermsByRoleId", "getRouter"}, allEntries = true)

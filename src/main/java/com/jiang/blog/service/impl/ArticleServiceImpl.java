@@ -10,7 +10,6 @@ import com.jiang.blog.model.VO.ArticleTableHeader;
 import com.jiang.blog.model.dao.ArticleMapper;
 import com.jiang.blog.model.pojo.Article;
 import com.jiang.blog.service.ArticleService;
-import com.jiang.blog.utils.MinioServiceClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +30,6 @@ import java.util.List;
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
     @Autowired
     ArticleMapper articleMapper;
-
-    @Autowired
-    MinioServiceClient minioServiceClient;
 
 
     @Override
@@ -56,35 +52,17 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         return pageinfo;
     }
 
+    // 删除单篇文章（仅删除数据库记录）
     @Override
     @Transactional
     public Integer deleteOneArticle(Long id) {
-        Article article = articleMapper.selectById(id);
-        int deleted = articleMapper.deleteById(id);
-        if (deleted > 0 && article != null && article.getName() != null) {
-            try {
-                minioServiceClient.removeObject(article.getName());
-            } catch (Exception e) {
-                log.warn("删除 Minio 文件失败: {}", article.getName(), e);
-            }
-        }
-        return deleted;
+        return articleMapper.deleteById(id);
     }
 
+    // 批量删除文章（仅删除数据库记录）
     @Override
     @Transactional
     public boolean deleteManyArticle(ArrayList<Long> ids) {
-        // 先查出所有文章，获取文件名
-        List<Article> articles = articleMapper.selectBatchIds(ids);
-        for (Article article : articles) {
-            if (article != null && article.getName() != null) {
-                try {
-                    minioServiceClient.removeObject(article.getName());
-                } catch (Exception e) {
-                    log.warn("删除 Minio 文件失败: {}", article.getName(), e);
-                }
-            }
-        }
         return this.removeByIds(ids);
     }
 
@@ -118,6 +96,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         return new ArticleTableHeader();
     }
 
+    // 新增文章（正文直接存入数据库，不再同步 MinIO）
     @Override
     @Transactional
     public String addOneArticle(ArticleAndFileVO articleAndFileVO) {
@@ -129,21 +108,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         BeanUtils.copyProperties(articleAndFileVO, target);
         target.setHot(parseNullableLong(articleAndFileVO.getHot()));
         target.setSideArticle(parseNullableLong(articleAndFileVO.getSideArticle()));
+        // 提取安全文件名并读取正文入库
         String safeFileName = extractSafeFileName(file.getOriginalFilename());
-        String fileUrl = minioServiceClient.putObject(file, safeFileName);
         target.setName(safeFileName);
-        target.setArticlePath(fileUrl);
+        target.setArticlePath("");
+        target.setContent(readFileContent(file));
         target.setCreatedAt(new Date());
         target.setUpdatedAt(new Date());
-        try {
-            this.save(target);
-        } catch (Exception e) {
-            safeRemoveObject(safeFileName);
-            throw e;
-        }
-        return fileUrl;
+        this.save(target);
+        return "成功";
     }
 
+    // 修改文章（仅更新数据库，不再同步 MinIO）
     @Override
     @Transactional
     public String updateOneArticle(Article article, MultipartFile file) {
@@ -154,29 +130,20 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         if (existing == null) {
             throw new BlogException(BlogExceptionEnum.ARTICLE_NOT_EXISTS);
         }
-        String oldFileName = existing.getName();
-        String newFileName = null;
+        // 有上传新文件时，读取文件内容更新正文
         if (file != null && !file.isEmpty()) {
-            newFileName = extractSafeFileName(file.getOriginalFilename());
-            String fileUrl = minioServiceClient.putObject(file, newFileName);
-            article.setArticlePath(fileUrl);
-            article.setName(newFileName);
+            String newFileName = extractSafeFileName(file.getOriginalFilename());
+            article.setContent(readFileContent(file));
+            if (article.getName() == null || article.getName().trim().isEmpty()) {
+                article.setName(newFileName);
+            }
         }
         article.setUpdatedAt(new Date());
-        try {
-            this.updateById(article);
-        } catch (Exception e) {
-            if (newFileName != null) {
-                safeRemoveObject(newFileName);
-            }
-            throw e;
-        }
-        if (newFileName != null && oldFileName != null && !oldFileName.equals(newFileName)) {
-            safeRemoveObject(oldFileName);
-        }
+        this.updateById(article);
         return "成功";
     }
 
+    // 批量导入文章
     @Override
     @Transactional
     public Integer batchAddArticles(List<MultipartFile> files) {
@@ -199,26 +166,12 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 }
                 fileName = extractSafeFileName(fileName);
 
-                // 读取 markdown 内容
-                StringBuilder content = new StringBuilder();
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        content.append(line).append("\n");
-                    }
-                }
-
-                // 上传到 Minio（与数据库 article.name 保持一致）
-                String fileUrl = minioServiceClient.putObject(file, fileName);
-                if (fileUrl == null) continue;
-
-                // 创建文章记录
+                // 直接读取 Markdown 正文写入数据库，不再同步到 MinIO
                 Article article = new Article();
                 article.setName(fileName);
-                article.setArticlePath(fileUrl);
+                article.setArticlePath("");
                 article.setTag(tag);
-                article.setContent(content.toString());
+                article.setContent(readFileContent(file));
                 article.setCreatedAt(new Date());
                 article.setUpdatedAt(new Date());
                 this.save(article);
@@ -230,6 +183,22 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         return count;
     }
 
+    // 按 UTF-8 读取上传文件的正文内容
+    private String readFileContent(MultipartFile file) {
+        StringBuilder content = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                content.append(line).append("\n");
+            }
+        } catch (Exception e) {
+            throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), "读取文件内容失败: " + e.getMessage());
+        }
+        return content.toString();
+    }
+
+    // 字符串安全转 Long，空或非法时返回 null
     private Long parseNullableLong(String value) {
         if (value == null || value.trim().isEmpty()) {
             return null;
@@ -242,6 +211,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         }
     }
 
+    // 提取纯文件名，防止路径穿越
     private String extractSafeFileName(String originalName) {
         if (originalName == null || originalName.trim().isEmpty()) {
             throw new BlogException(BlogExceptionEnum.REQUEST_PARAM_ERROR.getCode(), "文件名不能为空");
@@ -255,11 +225,4 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         return baseName;
     }
 
-    private void safeRemoveObject(String objectName) {
-        try {
-            minioServiceClient.removeObject(objectName);
-        } catch (Exception e) {
-            log.warn("删除 Minio 文件失败: {}", objectName, e);
-        }
-    }
 }
